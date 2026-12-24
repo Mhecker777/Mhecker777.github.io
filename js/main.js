@@ -1,6 +1,8 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Телефон и планшет: те же анимации, но считаются экономнее. На компьютере false, там всё по-прежнему */
+  const phone = matchMedia('(max-width:860px), (pointer:coarse)').matches;
   let lang = 'ru';
 
   /* Ответы: [слова для поиска, русский, английский, ссылка, подпись ссылки] */
@@ -38,7 +40,7 @@
   function ask(text, key) {
     key = key || ORDER.find(k => ANSWERS[k][0].test(text.replace(/[?!.,]/g, ' '))) || 'none';
     const en = lang === 'en', a = ANSWERS[key];
-    log.replaceChildren(); bubble(text, true);
+    log.classList.add('open'); log.replaceChildren(); bubble(text, true);
     const wait = calm ? 0 : 700, t = ++turn;
     if (wait) { const d = document.createElement('p'); d.className = 'msg new late typing'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<i></i><i></i><i></i>'; log.append(d); }
     setTimeout(() => {
@@ -77,7 +79,8 @@
   /* Пиксельные буквы: собираются из точек, когда попадают на экран, и рассыпаются рядом с курсором */
   const REST = { w: 640, s: 6 }, NEAR = { w: 330, s: 8 }, OFF = -1e4;
   let groups = [], raf = 0, mx = OFF, my = OFF, gx = OFF, gy = OFF, moved = 0, prev = 0;
-  const paint = c => { c.el.style.fontVariationSettings = `'wght' ${(REST.w + (NEAR.w - REST.w) * c.p).toFixed(0)}, 'ELSH' ${(REST.s + (NEAR.s - REST.s) * c.p).toFixed(2)}, 'ELGR' 1`; };
+  const STEPS = 5; // на телефоне буква меняет форму в пять шагов, а не каждый кадр: каждый шаг заставляет браузер заново рисовать шрифт
+  const paint = c => { if (phone) { const q = Math.round(c.p * STEPS) / STEPS; if (q === c.q) return; c.q = q; c.el.style.fontVariationSettings = `'wght' ${REST.w + (NEAR.w - REST.w) * q}, 'ELSH' ${REST.s + (NEAR.s - REST.s) * q}, 'ELGR' 1`; return; } c.el.style.fontVariationSettings = `'wght' ${(REST.w + (NEAR.w - REST.w) * c.p).toFixed(0)}, 'ELSH' ${(REST.s + (NEAR.s - REST.s) * c.p).toFixed(2)}, 'ELGR' 1`; };
   const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
   const letters = word => [...word].map(ch => { const i = document.createElement('i'); i.textContent = ch; return i; });
   const near = new IntersectionObserver(es => es.forEach(e => {
@@ -100,9 +103,10 @@
     raf = 0; let busy = false; const dt = Math.min(80, now - prev || 16); prev = now;
     for (const g of groups) {
       if (!g.on) continue;
-      const boxes = g.cells.map(c => c.el.getBoundingClientRect());
+      const idle = phone && mx === OFF && gx === OFF, boxes = idle ? null : g.cells.map(c => c.el.getBoundingClientRect());
       g.cells.forEach((c, i) => {
         if (now - g.born < c.d) { busy = true; return; }
+        if (idle) { if (c.p > .004) { c.p *= Math.exp(-dt / 140); if (c.p <= .004) c.p = 0; paint(c); busy = true; } return; }
         const r = boxes[i], x = r.left + r.width / 2, y = r.top + r.height / 2, reach = Math.max(180, r.width * 1.5);
         const far = Math.min(Math.hypot(mx - x, (my - y) * .8), Math.hypot(gx - x, (gy - y) * .5));
         const d = Math.max(0, 1 - far / reach) - c.p, glide = 1 - Math.exp(-dt / 140);
@@ -114,12 +118,14 @@
   if (!calm) {
     const hero = $('.hero');
     addEventListener('pointermove', e => {
+      if (phone && e.pointerType !== 'mouse') return; // палец листает страницу, буквы отвечают на касание ниже
       mx = e.clientX; my = e.clientY; moved = performance.now(); wake();
       if (e.pointerType === 'mouse' && scrollY < innerHeight) {
         hero.style.setProperty('--lx', (mx / innerWidth - .5).toFixed(3)); hero.style.setProperty('--ly', (my / innerHeight - .5).toFixed(3));
       }
     }, { passive: true });
-    document.addEventListener('pointerleave', () => { mx = my = OFF; wake(); });
+    document.addEventListener('pointerleave', e => { if (phone && e.pointerType !== 'mouse') return; mx = my = OFF; wake(); });
+    if (phone) addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; mx = e.clientX; my = e.clientY; moved = performance.now(); wake(); kick(); });
     const lift = e => { if (e.pointerType !== 'mouse') setTimeout(() => { mx = my = OFF; wake(); }, 400); };
     addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
     /* пока никто не водит курсором, по имени три раза пробегает волна */
@@ -164,6 +170,7 @@
     x => { x.fillStyle = C.white; x.beginPath(); x.roundRect(2, 10, 36, 25, 4); x.fill(); x.fillRect(13, 5, 14, 7); disc(x, C.blue, 20, 23, 9.5); disc(x, C.hot, 20, 23, 5.5); disc(x, C.star, 32.5, 15, 1.8); },
   ];
   const cv = $('#dots'), ctx = cv.getContext('2d'), scene = $('#path'), beats = $$('#beats > li'), texts = beats.map(b => b.firstElementChild);
+  let stir = 0; const awake = () => { stir = performance.now(); };
   let figs = [], dots = [], at = 0, live = false, frame = 0, last = 0, W = 0, H = 0, S = 0, cx = 0, cy = 0, small = false;
   const swirl = pts => [...pts].sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]) || a[0] - b[0]);
   function build() {
@@ -172,23 +179,27 @@
     if (dots.length !== n) dots = Array.from({ length: n }, () => ({ d: Math.random(), c: (Math.random() - .5) * .5, ox: 0, oy: 0 }));
   }
   function fit() {
-    const r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    const r = cv.getBoundingClientRect(), k = Math.min(phone ? 1.75 : 2, devicePixelRatio || 1); W = r.width; H = r.height;
     cv.width = W * k; cv.height = H * k; ctx.setTransform(k, 0, 0, k, 0, 0); small = W <= 860;
     S = small ? Math.min(W * .84, H * .5) : Math.min(W * .44, H * .8); cx = small ? W / 2 : W * .71; cy = small ? H * .33 : H / 2;
   }
   const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
   function draw(now) {
     frame = 0; if (!figs.length) return;
+    /* телефон: в покое 30 кадров вместо 60, а через 8 секунд без касаний точки замирают */
+    const rest = phone ? now - stir : 0; if (rest > 700 && now - last < 30) { frame = requestAnimationFrame(draw); return; }
+    const sway = phone ? Math.max(0, Math.min(1, (8000 - rest) / 1500)) : 1;
     const top = scene.getBoundingClientRect().top, bh = beats[0].offsetHeight || 1, want = Math.max(0, Math.min(figs.length - 1, -top / bh));
     const glide = 1 - Math.exp(-Math.min(80, now - last) / 95); last = now;
     at = calm || Math.abs(want - at) > 1.5 ? want : at + (want - at) * glide;
-    texts.forEach((t, i) => { const off = i - -top / bh; t.style.opacity = calm ? 1 : Math.max(0, Math.min(1, off > 0 ? 1.9 - off * 2.2 : 1.7 + off * (small ? 3.4 : 2.6))).toFixed(3); });
+    texts.forEach((t, i) => { const off = i - -top / bh, o = calm ? 1 : Math.max(0, Math.min(1, off > 0 ? 1.9 - off * 2.2 : 1.7 + off * (small ? 4.4 : 2.6))).toFixed(phone ? 2 : 3); if (t.o !== o) t.style.opacity = t.o = o; });
     const n = Math.min(figs.length - 2, Math.floor(at)), f = Math.max(0, Math.min(1, (at - n - .28) / .5)), A = figs[n], B = figs[n + 1], paths = PALETTE.map(() => new Path2D());
     const box = cv.getBoundingClientRect(), px = mx - box.left, py = my - box.top;
     dots.forEach((d, i) => {
-      const a = A[i], b = B[i], q = calm ? +(f > .5) : ease(Math.max(0, Math.min(1, f * 1.7 - d.d * .7))), arc = Math.sin(q * Math.PI), dx = b[0] - a[0], dy = b[1] - a[1];
+      const a = A[i], b = B[i]; if (phone && i && (f === 0 ? a === A[i - 1] : f === 1 ? b === B[i - 1] : a === A[i - 1] && b === B[i - 1])) return; // совпавшие точки не рисуем дважды
+      const q = calm ? +(f > .5) : ease(Math.max(0, Math.min(1, f * 1.7 - d.d * .7))), arc = Math.sin(q * Math.PI), dx = b[0] - a[0], dy = b[1] - a[1];
       let x = a[0] + dx * q - (dy + .25) * arc * d.c, y = a[1] + dy * q + (dx + .25) * arc * d.c;
-      if (!calm) y += Math.sin(now / 900 + x * 7) * .0045;
+      if (!calm) y += Math.sin(now / 900 + x * 7) * .0045 * sway;
       x = cx + x * S; y = cy + y * S;
       const far = Math.hypot(x - px, y - py), push = !calm && far < 110 ? (110 - far) * .45 / (far || 1) : 0;
       d.ox += ((x - px) * push - d.ox) * glide; d.oy += ((y - py) * push - d.oy) * glide;
@@ -196,9 +207,9 @@
       p.moveTo(x + r, y); p.arc(x, y, r, 0, 6.2832);
     });
     ctx.clearRect(0, 0, W, H); paths.forEach((p, i) => { ctx.fillStyle = PALETTE[i]; ctx.fill(p); });
-    if (live && !calm) frame = requestAnimationFrame(draw);
+    if (live && !calm && rest < 8000) frame = requestAnimationFrame(draw);
   }
-  const kick = () => { if (live && !frame) frame = requestAnimationFrame(draw); };
+  const kick = () => { awake(); if (live && !frame) frame = requestAnimationFrame(draw); };
   new IntersectionObserver(([e]) => { live = e.isIntersecting; kick(); }, { rootMargin: '10% 0px' }).observe(scene);
   addEventListener('scroll', kick, { passive: true });
   new ResizeObserver(() => { fit(); kick(); }).observe(cv);
@@ -208,7 +219,7 @@
   const play = el => { el.classList.remove('run', 'wait'); void el.offsetWidth; el.classList.add('run'); };
   $$('[data-play]').forEach(b => b.onclick = () => play($('#' + b.dataset.play)));
 
-  const PICS = Object.fromEntries(['scan-1', 'scan-2', 'scan-3', 'fruit-trick', 'fruit-dark', 'fruit-light'].map(n => [n, `img/${n}.jpg`]));
+  const PICS = Object.fromEntries(['scan-1', 'scan-2', 'scan-3', 'fruit-trick', 'fruit-dark', 'fruit-light'].map(n => [n, phone && n[0] === 'f' ? `img/m/${n}.webp` : `img/${n}.jpg`]));
   /* Чтение с картинки: настоящие тестовые картинки Get Ready и то, что прочитала модель */
   const READS = ['If you ____ (be) tired, you should rest.', 'If she ___ (not / call) me, I will go to the cinema alone.', 'She is ___ best student in our class.'];
   const read = $('#read'), words = $('#words'); let page = 0;
@@ -244,6 +255,22 @@
   };
   $$('#picks button').forEach(b => b.onclick = () => pick(b.dataset.shot));
   curtain.oninput = () => { cancelAnimationFrame(auto); shift(+curtain.value); };
+  /* Телефон: шторку можно вести пальцем по любому месту фото, вертикальный жест листает страницу */
+  let grab = null;
+  const slide = e => { const r = scan.getBoundingClientRect(), v = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); cancelAnimationFrame(auto); curtain.value = v; shift(v); };
+  scan.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') grab = { x: e.clientX, on: false }; });
+  scan.addEventListener('pointermove', e => { if (!grab) return; if (!grab.on && Math.abs(e.clientX - grab.x) > 6) { grab.on = true; scan.setPointerCapture(e.pointerId); } if (grab.on) slide(e); });
+  scan.addEventListener('pointerup', e => { if (grab) slide(e); grab = null; });
+  scan.addEventListener('pointercancel', () => { grab = null; });
+  /* Нижнее меню на телефоне: появляется, когда листаешь вверх, прячется, когда читаешь дальше */
+  const dock = $('#dock'); let lastY = scrollY, up = 0;
+  const showDock = on => { if (dock.inert === !on) return; dock.inert = !on; dock.classList.toggle('on', on); };
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - lastY; lastY = y; up = d < 0 ? up - d : 0;
+    if (y < innerHeight * .7 || d > 2) showDock(false); else if (up > 24 && document.activeElement !== $('#q')) showDock(true);
+  }, { passive: true });
+  $('#q').addEventListener('focus', () => showDock(false));
+
   /* Пример проигрывается каждый раз, когда к нему возвращаются. Карточки накрывают друг друга,
      поэтому считаем открытую часть: до края экрана или до верха следующей карточки */
   if (!calm) {

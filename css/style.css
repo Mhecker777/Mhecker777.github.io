@@ -153,6 +153,7 @@ form button:hover{transform:scale(1.07)}form button:active{transform:scale(.92)}
 .beam{position:absolute;inset:0;transform:translateX(-101%);background:linear-gradient(90deg,transparent 55%,color-mix(in srgb,var(--hot) 55%,transparent) 99%,var(--hot) 99%)}
 .words{position:relative;margin-top:-20px;min-height:3.4em;max-width:none;padding:28px;border-radius:28px;background:var(--ink);color:var(--white);font:400 clamp(38px,4.2vw,56px)/1 var(--pixel);font-variation-settings:'wght' 600,'ELSH' 6,'ELGR' 1}
 .words span{display:inline-block}
+picture{display:contents}.dock{display:none}
 .wait .paper,.wait .words span,.wait.tower b{opacity:0}
 .run .paper{animation:lay .7s var(--spring) both}.run .beam{animation:beam 1s .5s cubic-bezier(.5,0,.5,1) both}
 .run .words span{animation:lift .6s calc(.75s + var(--i)*.09s) var(--spring) both}
@@ -249,4 +250,34 @@ form button:hover{transform:scale(1.07)}form button:active{transform:scale(.92)}
 @media (max-width:374px){
   .bar{padding-inline:12px;font-size:13px}.bar nav{gap:10px}.lang{padding-inline:12px}
 }
+/* телефон: удобство */
+@media (max-width:860px){
+  a,button,.scan{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .log{min-height:0}.log.open{min-height:196px}
+  .picks{gap:5px}.picks button{flex:1 1 auto;padding:8px 5px;font-size:14px}
+  .beats{padding-bottom:16svh}.beats li{height:84svh;padding-bottom:4svh}
+  .chat input{font-size:16px;padding-inline:12px 4px}.tile{max-width:460px}
+  .links .btn{flex:1 1 auto;justify-content:center}
+  .px,h2,.beats h3,.year h3{contain:layout}
+  .dock{position:fixed;z-index:8;left:50%;bottom:12px;display:flex;width:max-content;max-width:calc(100% - 16px);padding:6px;border-radius:999px;background:var(--ink);color:var(--white);box-shadow:0 0 0 2px var(--white);font-size:15px;font-weight:600;transform:translate(-50%,calc(100% + 24px));visibility:hidden;transition:transform .35s var(--out),visibility 0s .35s}
+  .dock.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s var(--out)}
+  .dock a{display:flex;align-items:center;min-height:44px;padding-inline:min(12px,2.6vw);border-radius:999px;text-decoration:none;white-space:nowrap}
+  .dock a:active{background:var(--denim)}.dock .hot{background:var(--hot);color:var(--ink)}.dock .hot:active{background:var(--white)}
+}
+@media (max-width:374px){.dock{font-size:14px}}
+@media (max-width:860px) and (max-height:500px){.hero{--fs:14vw}}
+@media (pointer:coarse){.scan{touch-action:pan-y}.scan input{pointer-events:none}}
+/* палец не умеет наводиться: убираем залипшие после касания состояния */
+@media (hover:none){
+  .btn:hover:not(:active),.go:hover:not(:active),.lang:hover:not(:active),form button:hover:not(:active),.card:hover .shot,.frames figure:hover img,.again:hover svg{transform:none}
+  .asks button:hover:not(:active){background:none;color:inherit}.picks button[aria-pressed=false]:hover:not(:active){background:none;color:inherit}
+  .ctrl button:hover:not(:disabled):not(:active){background:var(--white)}
+  .year li:hover>*{transform:none;color:inherit}
+}
+/* телефон: те же движения, но дешевле для процессора */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference) and (max-width:860px){
+  .dotty::after{animation-timing-function:steps(8)}
+  .team{animation-name:open-m}
+  @keyframes open-m{from{transform:scale(.78)}}
+}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

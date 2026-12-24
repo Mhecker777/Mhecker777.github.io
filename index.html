@@ -23,12 +23,15 @@
   </nav>
   <button class="lang" id="lang" type="button" lang="en">English</button>
 </header>
+<nav class="dock" id="dock" aria-label="Быстрое меню" data-en-aria="Quick menu" inert>
+  <a href="#projects" data-en="Projects">Проекты</a><a href="#path" data-en="About">Обо мне</a><a href="#wins" data-en="Wins">Победы</a><a class="hot" href="https://t.me/hecker27" data-en="Message">Написать</a>
+</nav>
 
 <main id="top">
 
 <section class="hero">
   <h1 aria-label="Марк Воронов" data-en-aria="Mark Voronov"><span class="px back" data-px="МАРК" data-px-en="MARK" aria-hidden="true">МАРК</span><span class="px front" data-px="ВОРОНОВ" data-px-en="VORONOV" aria-hidden="true">ВОРОНОВ</span></h1>
-  <img class="me" src="img/mark.webp" width="1000" height="2040" alt="Марк в белой рубашке смотрит на часы" data-en-alt="Mark in a white shirt checks his watch" fetchpriority="high">
+  <picture><source media="(max-width:860px)" srcset="img/m/mark.webp"><img class="me" src="img/mark.webp" width="1000" height="2040" alt="Марк в белой рубашке смотрит на часы" data-en-alt="Mark in a white shirt checks his watch" fetchpriority="high"></picture>
   <div class="intro">
     <p data-en="I build AI agent systems and teach models to recognise images. First year at MEPhI.">Собираю системы из ИИ-агентов и учу модели распознавать картинки. Первый курс МИФИ.</p>
     <a class="btn" href="https://t.me/hecker27" data-en="Message me on Telegram">Написать в телеграм</a>
@@ -71,7 +74,7 @@
   <div class="reel" id="reel" tabindex="0" role="group" aria-label="Карусель проектов" data-en-aria="Project carousel">
 
     <article class="slide" data-tone="0" id="fruitlens"><div class="card">
-      <div class="shot"><img src="img/fruitlens.jpg" width="865" height="541" alt="FruitLens обвёл рамками 94 яблока в двух ящиках" data-en-alt="FruitLens has boxed 94 apples in two crates"></div>
+      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/fruitlens.webp"><img src="img/fruitlens.jpg" width="865" height="541" alt="FruitLens обвёл рамками 94 яблока в двух ящиках" data-en-alt="FruitLens has boxed 94 apples in two crates"></picture></div>
       <div class="about">
         <h3>FruitLens</h3>
         <p class="medal" data-en="Prize winner, AIRI hackathon at MEPhI, 2026">Призёр хакатона AIRI в МИФИ, 2026</p>
@@ -83,7 +86,7 @@
     </article>
 
     <article class="slide" data-tone="1" id="getready"><div class="card">
-      <div class="shot"><img src="img/getready.jpg" width="1184" height="740" loading="lazy" alt="Дашборд Get Ready: уровень A2, статистика и план уроков" data-en-alt="Get Ready dashboard: level A2, statistics and a lesson plan"></div>
+      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/getready.webp"><img src="img/getready.jpg" width="1184" height="740" loading="lazy" alt="Дашборд Get Ready: уровень A2, статистика и план уроков" data-en-alt="Get Ready dashboard: level A2, statistics and a lesson plan"></picture></div>
       <div class="about">
         <h3>Get Ready</h3>
         <p data-en="Five AI agents help you learn a language. One explains grammar, another works through texts, two more make tests and flashcards, and the main one decides who gets your question. We are a team of five; I own the language model layer and the text agent.">Пять ИИ-агентов помогают учить язык. Один объясняет грамматику, другой разбирает тексты, ещё двое делают тесты и карточки, а главный решает, кому отдать вопрос. Нас в команде пятеро, на мне работа с языковыми моделями и агент для текстов.</p>
@@ -106,7 +109,7 @@
     </article>
 
     <article class="slide" data-tone="3" id="starmap"><div class="card">
-      <div class="shot"><img src="img/starmap.jpg" width="1200" height="750" loading="lazy" alt="Звёздная карта: 117 навыков, 87 держатся на одном человеке" data-en-alt="Star map: 117 skills, 87 of them held by one person"></div>
+      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/starmap.webp"><img src="img/starmap.jpg" width="1200" height="750" loading="lazy" alt="Звёздная карта: 117 навыков, 87 держатся на одном человеке" data-en-alt="Star map: 117 skills, 87 of them held by one person"></picture></div>
       <div class="about">
         <h3 data-en="Star map">Звёздная карта</h3>
         <p class="medal" data-en="PostCode Challenge hackathon by PochtaTech">Хакатон PostCode Challenge от Почтатеха</p>
@@ -164,7 +167,7 @@
 <section class="wins dotty" id="wins">
   <div class="wrap">
     <h2 data-en="Wins">Победы</h2>
-    <figure class="team"><img src="img/team.jpg" width="2000" height="1334" loading="lazy" alt="Команда на фоне стенда Национальной технологической олимпиады" data-en-alt="The team in front of the National Technology Olympiad banner"><figcaption data-en="Our team at the National Technology Olympiad, 2026">Наша команда на НТО, 2026</figcaption></figure>
+    <figure class="team"><picture><source media="(max-width:860px)" srcset="img/m/team.webp"><img src="img/team.jpg" width="2000" height="1334" loading="lazy" alt="Команда на фоне стенда Национальной технологической олимпиады" data-en-alt="The team in front of the National Technology Olympiad banner"></picture><figcaption data-en="Our team at the National Technology Olympiad, 2026">Наша команда на НТО, 2026</figcaption></figure>
     <div class="year"><h3>2026</h3><ul>
       <li><b data-en="National Technology Olympiad, Nuclear Technologies">НТО, «Ядерные технологии»</b><span data-en="Winner, individually and with the team">Победитель, лично и с командой</span></li>
       <li><b data-en="AIRI hackathon at MEPhI">Хакатон AIRI в МИФИ</b><span data-en="Prize winner with FruitLens">Призёр с проектом FruitLens</span></li>
@@ -185,9 +188,9 @@
 <section class="photo dotty last" id="photo"><div class="wrap">
   <h2 data-en="I also take photos and videos">Ещё снимаю фото и видео</h2>
   <div class="frames">
-    <figure class="f-wide"><img src="img/photo-cat.jpg" width="1500" height="1000" loading="lazy" alt="Пятнистая кошка идёт по тропе вдоль каменной стены" data-en-alt="A spotted big cat walks along a stone wall"></figure>
-    <figure class="f-tall"><img src="img/photo-tower.jpg" width="900" height="1350" loading="lazy" alt="Белая звонница за кустами роз, Вязёмы" data-en-alt="A white bell tower behind rose bushes, Vyazyomy"></figure>
-    <figure><img src="img/photo-deer.jpg" width="1000" height="667" loading="lazy" alt="Пятнистый олень смотрит через сетку" data-en-alt="A spotted deer looks through a fence"></figure>
+    <figure class="f-wide"><picture><source media="(max-width:860px)" srcset="img/m/photo-cat.webp"><img src="img/photo-cat.jpg" width="1500" height="1000" loading="lazy" alt="Пятнистая кошка идёт по тропе вдоль каменной стены" data-en-alt="A spotted big cat walks along a stone wall"></picture></figure>
+    <figure class="f-tall"><picture><source media="(max-width:860px)" srcset="img/m/photo-tower.webp"><img src="img/photo-tower.jpg" width="900" height="1350" loading="lazy" alt="Белая звонница за кустами роз, Вязёмы" data-en-alt="A white bell tower behind rose bushes, Vyazyomy"></picture></figure>
+    <figure><picture><source media="(max-width:860px)" srcset="img/m/photo-deer.webp"><img src="img/photo-deer.jpg" width="1000" height="667" loading="lazy" alt="Пятнистый олень смотрит через сетку" data-en-alt="A spotted deer looks through a fence"></picture></figure>
   </div>
 </div></section>
 </main>
