@@ -1,0 +1,8 @@
+.git
+.gitignore
+.DS_Store
+**/.DS_Store
+**/._*
+README.md
+Dockerfile
+compose.yaml
