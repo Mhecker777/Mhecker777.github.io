@@ -258,11 +258,10 @@ picture{display:contents}.dock{display:none}
   .beats{padding-bottom:16svh}.beats li{height:84svh;padding-bottom:4svh}
   .chat input{font-size:16px;padding-inline:12px 4px}.tile{max-width:460px}
   .links .btn{flex:1 1 auto;justify-content:center}
-  .px,h2,.beats h3,.year h3{contain:layout}
-  .dock{position:fixed;z-index:8;left:50%;bottom:12px;display:flex;width:max-content;max-width:calc(100% - 16px);padding:6px;border-radius:999px;background:var(--ink);color:var(--white);box-shadow:0 0 0 2px var(--white);font-size:15px;font-weight:600;transform:translate(-50%,calc(100% + 24px));visibility:hidden;transition:transform .35s var(--out),visibility 0s .35s}
+  .dock{position:fixed;z-index:8;left:50%;bottom:20px;display:flex;width:max-content;max-width:calc(100% - 16px);padding:6px;border-radius:999px;background:var(--ink);color:var(--white);box-shadow:0 0 0 2px var(--white);font-size:15px;font-weight:600;transform:translate(-50%,calc(100% + 32px));visibility:hidden;transition:transform .35s var(--out),visibility 0s .35s}
   .dock.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s var(--out)}
   .dock a{display:flex;align-items:center;min-height:44px;padding-inline:min(12px,2.6vw);border-radius:999px;text-decoration:none;white-space:nowrap}
-  .dock a:active{background:var(--denim)}.dock .hot{background:var(--hot);color:var(--ink)}.dock .hot:active{background:var(--white)}
+  .dock a:active,.dock [aria-current]{background:var(--denim)}.dock .hot{background:var(--hot);color:var(--ink)}.dock .hot:active{background:var(--white)}
 }
 @media (max-width:374px){.dock{font-size:14px}}
 @media (max-width:860px) and (max-height:500px){.hero{--fs:14vw}}
@@ -274,10 +273,21 @@ picture{display:contents}.dock{display:none}
   .ctrl button:hover:not(:disabled):not(:active){background:var(--white)}
   .year li:hover>*{transform:none;color:inherit}
 }
-/* телефон: те же движения, но дешевле для процессора */
-@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference) and (max-width:860px){
-  .dotty::after{animation-timing-function:steps(8)}
-  .team{animation-name:open-m}
-  @keyframes open-m{from{transform:scale(.78)}}
-}}
+/* телефон: те же движения, но по времени, а не по прокрутке: прокрутка и анимация не ждут друг друга */
+.touch :is(.px,.w) i{position:relative}
+.touch i[data-c]::before{content:attr(data-c);position:absolute;inset:0;font-variation-settings:'wght' 330,'ELSH' 8,'ELGR' 1}
+.touch .solid{display:inline-block;position:relative}.touch .raw .solid{opacity:0}
+.touch .beats li>div{transition:opacity .25s linear}.touch .beats .off{opacity:0}
+.edge{position:absolute;inset:auto 0 0;height:60px;pointer-events:none;visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .touch :is(.card,.shot img,.selfie,.team,.frames figure){animation:none}
+  .touch .hero .back,.touch .dotty::after{animation:none}
+  .touch .dotty{overflow:clip}.touch .dotty::after{transition:transform .8s var(--out)}.touch .dotty:not(.in)::after{transform:translateY(100%)}
+  .touch .card{transition:transform .55s var(--out)}.touch .shot img{transition:transform .8s var(--out)}
+  .touch .right .card{transform:perspective(1400px) translateX(-7%) rotateY(-26deg) scale(.9)}.touch .left .card{transform:perspective(1400px) translateX(7%) rotateY(26deg) scale(.9)}
+  .touch :is(.left,.right) .shot img{transform:scale(1.12)}
+  .touch .selfie{transition:transform .9s var(--spring)}.touch .tile:not(.in) .selfie{transform:translateY(46%)}
+  .touch .team{transition:transform .8s var(--out)}.touch .team:not(.in){transform:scale(.8)}
+  .touch .frames figure{transition:transform .9s var(--out)}.touch .frames figure:not(.in){transform:translate(var(--fx,0),24%) rotate(var(--fr,0deg)) scale(.76)}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

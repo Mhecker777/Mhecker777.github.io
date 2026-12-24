@@ -5,11 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Марк Воронов: ИИ-агенты, компьютерное зрение, хакатоны</title>
 <meta name="description" content="Марк Воронов, первый курс МИФИ. Проекты с ИИ-агентами и компьютерным зрением, победы на олимпиадах и хакатонах, контакты.">
-<meta property="og:title" content="Марк Воронов">
-<meta property="og:description" content="ИИ-агенты, компьютерное зрение и хакатоны">
+<link rel="canonical" href="https://mhecker777.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Марк Воронов">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://mhecker777.github.io/">
+<meta property="og:title" content="Марк Воронов: ИИ-агенты, компьютерное зрение, хакатоны">
+<meta property="og:description" content="Первый курс МИФИ. Мои проекты, победы на олимпиадах и хакатонах, контакты.">
+<meta property="og:image" content="https://mhecker777.github.io/img/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Марк Воронов в белой рубашке, рядом имя крупными пиксельными буквами">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff4f14'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' fill='none' stroke='white' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/handjet-cyr.woff2" as="font" type="font/woff2" crossorigin media="(max-width:860px)">
+<link rel="preload" href="fonts/geologica-cyr.woff2" as="font" type="font/woff2" crossorigin media="(max-width:860px)">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js'); if (matchMedia('(max-width:860px), (pointer:coarse)').matches) document.documentElement.classList.add('touch')</script>
 </head>
 <body>
 <a class="skip" href="#projects" data-en="Skip to projects">К проектам</a>
@@ -40,7 +54,7 @@
 
 <section class="ask dotty" id="ask">
   <div class="wrap ask-in">
-    <div class="tile" id="tile"><img class="selfie" src="img/selfie.webp" width="900" height="938" loading="lazy" alt="Селфи Марка с серьёзным лицом" data-en-alt="Mark's selfie with a mock-serious face"></div>
+    <div class="tile" id="tile"><img class="selfie" src="img/selfie.webp" width="900" height="938" loading="lazy" decoding="async" alt="Селфи Марка с серьёзным лицом" data-en-alt="Mark's selfie with a mock-serious face"></div>
     <div class="chat">
       <h2 data-en="Ask me">Спроси меня</h2>
       <div class="log" id="log" aria-live="polite">
@@ -86,7 +100,7 @@
     </article>
 
     <article class="slide" data-tone="1" id="getready"><div class="card">
-      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/getready.webp"><img src="img/getready.jpg" width="1184" height="740" loading="lazy" alt="Дашборд Get Ready: уровень A2, статистика и план уроков" data-en-alt="Get Ready dashboard: level A2, statistics and a lesson plan"></picture></div>
+      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/getready.webp"><img src="img/getready.jpg" width="1184" height="740" loading="lazy" decoding="async" alt="Дашборд Get Ready: уровень A2, статистика и план уроков" data-en-alt="Get Ready dashboard: level A2, statistics and a lesson plan"></picture></div>
       <div class="about">
         <h3>Get Ready</h3>
         <p data-en="Five AI agents help you learn a language. One explains grammar, another works through texts, two more make tests and flashcards, and the main one decides who gets your question. We are a team of five; I own the language model layer and the text agent.">Пять ИИ-агентов помогают учить язык. Один объясняет грамматику, другой разбирает тексты, ещё двое делают тесты и карточки, а главный решает, кому отдать вопрос. Нас в команде пятеро, на мне работа с языковыми моделями и агент для текстов.</p>
@@ -109,7 +123,7 @@
     </article>
 
     <article class="slide" data-tone="3" id="starmap"><div class="card">
-      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/starmap.webp"><img src="img/starmap.jpg" width="1200" height="750" loading="lazy" alt="Звёздная карта: 117 навыков, 87 держатся на одном человеке" data-en-alt="Star map: 117 skills, 87 of them held by one person"></picture></div>
+      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/starmap.webp"><img src="img/starmap.jpg" width="1200" height="750" loading="lazy" decoding="async" alt="Звёздная карта: 117 навыков, 87 держатся на одном человеке" data-en-alt="Star map: 117 skills, 87 of them held by one person"></picture></div>
       <div class="about">
         <h3 data-en="Star map">Звёздная карта</h3>
         <p class="medal" data-en="PostCode Challenge hackathon by PochtaTech">Хакатон PostCode Challenge от Почтатеха</p>
@@ -131,7 +145,7 @@
         <p data-en="Get Ready has five agents, and all of them reach the models through a layer I wrote.">В Get Ready пять агентов, и все они обращаются к моделям через слой, который написал я.</p>
         <p data-en="It also reads text from pictures. I gave it 20 test images, half of them tilted and noisy, and it got every word right.">Он умеет читать и текст с картинок. Я дал ему 20 тестовых, половина из них повёрнута и зашумлена, и он не ошибся ни в одном слове.</p>
         <button class="again" type="button" id="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4h-4"/></svg><span data-en="Another picture">Другая картинка</span></button></div>
-      <div class="demo read" id="read"><div class="paper"><img src="img/scan-1.jpg" width="840" height="300" loading="lazy" alt="Мутная повёрнутая картинка с английской фразой" data-en-alt="A blurry tilted picture with an English sentence"><span class="beam" aria-hidden="true"></span></div>
+      <div class="demo read" id="read"><div class="paper"><img src="img/scan-1.jpg" width="840" height="300" loading="lazy" decoding="async" alt="Мутная повёрнутая картинка с английской фразой" data-en-alt="A blurry tilted picture with an English sentence"><span class="beam" aria-hidden="true"></span></div>
         <p class="words" id="words" lang="en" aria-live="polite">If you ____ (be) tired, you should rest.</p></div>
     </article>
     <article class="lab">
@@ -139,7 +153,7 @@
         <p data-en="For FruitLens we shot and labelled 526 photos and trained a detector. It never saw these three shots in training. On our validation photos it scores 0.93 mAP50.">Для FruitLens мы сняли и разметили 526 фото и обучили детектор. Этих трёх кадров в обучении не было. На проверочных фото у него mAP50 0,93.</p>
         <p class="hint" id="hint" aria-live="polite"></p>
         <div class="picks" id="picks" role="group" aria-label="Выбрать фото" data-en-aria="Choose a photo"><button type="button" data-shot="trick" aria-pressed="true" data-en="A trick">С подвохом</button><button type="button" data-shot="dark" aria-pressed="false" data-en="In the dark">В темноте</button><button type="button" data-shot="light" aria-pressed="false" data-en="In the light">При свете</button></div></div>
-      <div class="demo scan" id="scan"><img id="fruit" src="img/fruit-trick.jpg" width="1200" height="900" loading="lazy" alt="Три яблока и помидор на подоконнике" data-en-alt="Three apples and a tomato on a windowsill"><div class="boxes" id="boxes" aria-hidden="true"></div><span class="line" aria-hidden="true"></span><b id="found" aria-hidden="true"></b><input type="range" id="curtain" min="0" max="100" value="100" aria-label="Шторка: слева от неё видно, что нашла модель" data-en-aria="Slider: everything the model found shows to the left of it"></div>
+      <div class="demo scan" id="scan"><img id="fruit" src="img/fruit-trick.jpg" width="1200" height="900" loading="lazy" decoding="async" alt="Три яблока и помидор на подоконнике" data-en-alt="Three apples and a tomato on a windowsill"><div class="boxes" id="boxes" aria-hidden="true"></div><span class="line" aria-hidden="true"></span><b id="found" aria-hidden="true"></b><input type="range" id="curtain" min="0" max="100" value="100" aria-label="Шторка: слева от неё видно, что нашла модель" data-en-aria="Slider: everything the model found shows to the left of it"></div>
     </article>
     <article class="lab">
       <div class="say"><h3 data-en="Backend and launch">Бэкенд и запуск</h3>
@@ -167,7 +181,7 @@
 <section class="wins dotty" id="wins">
   <div class="wrap">
     <h2 data-en="Wins">Победы</h2>
-    <figure class="team"><picture><source media="(max-width:860px)" srcset="img/m/team.webp"><img src="img/team.jpg" width="2000" height="1334" loading="lazy" alt="Команда на фоне стенда Национальной технологической олимпиады" data-en-alt="The team in front of the National Technology Olympiad banner"></picture><figcaption data-en="Our team at the National Technology Olympiad, 2026">Наша команда на НТО, 2026</figcaption></figure>
+    <figure class="team"><picture><source media="(max-width:860px)" srcset="img/m/team.webp"><img src="img/team.jpg" width="2000" height="1334" loading="lazy" decoding="async" alt="Команда на фоне стенда Национальной технологической олимпиады" data-en-alt="The team in front of the National Technology Olympiad banner"></picture><figcaption data-en="Our team at the National Technology Olympiad, 2026">Наша команда на НТО, 2026</figcaption></figure>
     <div class="year"><h3>2026</h3><ul>
       <li><b data-en="National Technology Olympiad, Nuclear Technologies">НТО, «Ядерные технологии»</b><span data-en="Winner, individually and with the team">Победитель, лично и с командой</span></li>
       <li><b data-en="AIRI hackathon at MEPhI">Хакатон AIRI в МИФИ</b><span data-en="Prize winner with FruitLens">Призёр с проектом FruitLens</span></li>
@@ -188,9 +202,9 @@
 <section class="photo dotty last" id="photo"><div class="wrap">
   <h2 data-en="I also take photos and videos">Ещё снимаю фото и видео</h2>
   <div class="frames">
-    <figure class="f-wide"><picture><source media="(max-width:860px)" srcset="img/m/photo-cat.webp"><img src="img/photo-cat.jpg" width="1500" height="1000" loading="lazy" alt="Пятнистая кошка идёт по тропе вдоль каменной стены" data-en-alt="A spotted big cat walks along a stone wall"></picture></figure>
-    <figure class="f-tall"><picture><source media="(max-width:860px)" srcset="img/m/photo-tower.webp"><img src="img/photo-tower.jpg" width="900" height="1350" loading="lazy" alt="Белая звонница за кустами роз, Вязёмы" data-en-alt="A white bell tower behind rose bushes, Vyazyomy"></picture></figure>
-    <figure><picture><source media="(max-width:860px)" srcset="img/m/photo-deer.webp"><img src="img/photo-deer.jpg" width="1000" height="667" loading="lazy" alt="Пятнистый олень смотрит через сетку" data-en-alt="A spotted deer looks through a fence"></picture></figure>
+    <figure class="f-wide"><picture><source media="(max-width:860px)" srcset="img/m/photo-cat.webp"><img src="img/photo-cat.jpg" width="1500" height="1000" loading="lazy" decoding="async" alt="Пятнистая кошка идёт по тропе вдоль каменной стены" data-en-alt="A spotted big cat walks along a stone wall"></picture></figure>
+    <figure class="f-tall"><picture><source media="(max-width:860px)" srcset="img/m/photo-tower.webp"><img src="img/photo-tower.jpg" width="900" height="1350" loading="lazy" decoding="async" alt="Белая звонница за кустами роз, Вязёмы" data-en-alt="A white bell tower behind rose bushes, Vyazyomy"></picture></figure>
+    <figure><picture><source media="(max-width:860px)" srcset="img/m/photo-deer.webp"><img src="img/photo-deer.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="Пятнистый олень смотрит через сетку" data-en-alt="A spotted deer looks through a fence"></picture></figure>
   </div>
 </div></section>
 </main>

@@ -1,8 +1,8 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Телефон и планшет: те же анимации, но считаются экономнее. На компьютере false, там всё по-прежнему */
-  const phone = matchMedia('(max-width:860px), (pointer:coarse)').matches;
+  /* Телефон и планшет: те же анимации, но их ведёт видеочип, а не скрипт, поэтому они не спорят с прокруткой. На компьютере false. Класс touch ставится в index.html */
+  const phone = document.documentElement.classList.contains('touch');
   let lang = 'ru';
 
   /* Ответы: [слова для поиска, русский, английский, ссылка, подпись ссылки] */
@@ -55,37 +55,51 @@
 
   /* Карусель */
   const reel = $('#reel'), slides = $$('.slide'), sec = $('#projects'); let cur = 0;
-  const step = () => slides[1].offsetLeft - slides[0].offsetLeft;
+  let gap = 0; const step = () => phone && gap || (gap = slides[1].offsetLeft - slides[0].offsetLeft);
   const mark = i => {
     cur = i; $('#prev').disabled = !i; $('#next').disabled = i === slides.length - 1;
     $('#count').textContent = `${i + 1} ${lang === 'en' ? 'of' : 'из'} ${slides.length}`;
-    slides.forEach((s, j) => s.inert = j !== i);
+    slides.forEach((s, j) => { s.inert = j !== i; if (phone) { s.classList.toggle('left', j < i); s.classList.toggle('right', j > i); } });
   };
   const go = i => reel.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * step(), behavior: calm ? 'auto' : 'smooth' });
   reel.addEventListener('scroll', () => { const i = Math.round(reel.scrollLeft / step()); if (i !== cur && slides[i]) mark(i); }, { passive: true });
   $('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1);
   reel.onkeydown = e => { if (e.target !== reel) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); } };
-  let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; reel.scrollTo({ left: cur * step(), behavior: 'instant' }); } });
+  let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; gap = 0; reel.scrollTo({ left: cur * step(), behavior: 'instant' }); } });
   let from = null;
   reel.onpointerdown = e => { if (e.pointerType === 'mouse' && !e.target.closest('a')) from = { x: e.clientX, l: reel.scrollLeft }; };
   addEventListener('pointermove', e => { if (from) { reel.classList.add('drag'); reel.scrollLeft = from.l - (e.clientX - from.x); } });
   addEventListener('pointerup', e => { if (!from) return; const d = e.clientX - from.x, i = Math.round(from.l / step()); from = null; const b = slides[i].getBoundingClientRect(), side = Math.abs(d) < 6 ? (e.clientX > b.right) - (e.clientX < b.left) : 0; go(side ? i + side : Math.abs(d) > 60 ? i - Math.sign(d) : i); setTimeout(() => reel.classList.remove('drag'), 450); });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
-    const i = slides.findIndex(s => '#' + s.id === a.getAttribute('href')); if (i < 0) return;
-    e.preventDefault(); sec.scrollIntoView(); go(i);
+    const i = slides.findIndex(s => '#' + s.id === a.getAttribute('href')), to = i < 0 ? $(a.getAttribute('href')) : sec;
+    if (i < 0 && (!phone || a.matches('.skip'))) return;
+    e.preventDefault();
+    if (phone) { // далеко: сначала прыжок поближе, потом плавно, чтобы не мотать через весь сайт
+      const d = to.getBoundingClientRect().top; if (Math.abs(d) > innerHeight * 2) scrollBy({ top: d - Math.sign(d) * innerHeight, behavior: 'instant' });
+      history.pushState(null, '', a.getAttribute('href'));
+    }
+    to.scrollIntoView(); if (i >= 0) go(i);
   });
 
   /* Пиксельные буквы: собираются из точек, когда попадают на экран, и рассыпаются рядом с курсором */
   const REST = { w: 640, s: 6 }, NEAR = { w: 330, s: 8 }, OFF = -1e4;
   let groups = [], raf = 0, mx = OFF, my = OFF, gx = OFF, gy = OFF, moved = 0, prev = 0;
-  const STEPS = 5; // на телефоне буква меняет форму в пять шагов, а не каждый кадр: каждый шаг заставляет браузер заново рисовать шрифт
-  const paint = c => { if (phone) { const q = Math.round(c.p * STEPS) / STEPS; if (q === c.q) return; c.q = q; c.el.style.fontVariationSettings = `'wght' ${REST.w + (NEAR.w - REST.w) * q}, 'ELSH' ${REST.s + (NEAR.s - REST.s) * q}, 'ELGR' 1`; return; } c.el.style.fontVariationSettings = `'wght' ${(REST.w + (NEAR.w - REST.w) * c.p).toFixed(0)}, 'ELSH' ${(REST.s + (NEAR.s - REST.s) * c.p).toFixed(2)}, 'ELGR' 1`; };
-  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const letters = word => [...word].map(ch => { const i = document.createElement('i'); i.textContent = ch; return i; });
+  const paint = c => { if (phone) return; c.el.style.fontVariationSettings = `'wght' ${(REST.w + (NEAR.w - REST.w) * c.p).toFixed(0)}, 'ELSH' ${(REST.s + (NEAR.s - REST.s) * c.p).toFixed(2)}, 'ELGR' 1`; };
+  const wake = () => { if (!phone && !raf) raf = requestAnimationFrame(tick); };
+  /* На телефоне буква двойная: снизу россыпь точек (::before), сверху сплошная. Меняется только прозрачность верхней */
+  const letters = word => [...word].map(ch => {
+    const i = document.createElement('i'); if (!phone) { i.textContent = ch; return i; }
+    const s = document.createElement('span'); s.className = 'solid'; s.textContent = i.dataset.c = ch; i.append(s); return i;
+  });
+  const born = g => { g.box.classList.remove('raw'); g.cells.forEach(c => {
+    const o = { duration: 620, delay: c.d, fill: 'backwards', easing: 'cubic-bezier(.3,.1,.3,1)' };
+    c.el.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], o); c.el.animate([{ transform: 'scale(.82)' }, { transform: 'none' }], { ...o, easing: 'cubic-bezier(.2,1.5,.4,1)' });
+  }); };
+  const crumble = (c, k, delay = 0) => c.el.firstChild.animate([{ opacity: 1 }, { opacity: 1 - k, offset: .3 }, { opacity: 1 }], { duration: 950, delay, easing: 'ease-in-out' });
   const near = new IntersectionObserver(es => es.forEach(e => {
     const g = groups.find(g => g.box === e.target); if (!g) return;
-    g.on = e.isIntersecting; if (g.on && !g.born) g.born = performance.now(); if (g.on) wake();
+    g.on = e.isIntersecting; if (g.on && !g.born) { g.born = performance.now(); if (phone) born(g); } if (g.on) wake();
   }), { rootMargin: '0px 0px -12% 0px' });
   function split() {
     near.disconnect();
@@ -97,16 +111,15 @@
       }
       return { box, on: false, born: 0, cells: $$('i', box).map((el, i) => ({ el, p: calm ? 0 : 1, d: (i + (n === 1 ? 3 : 0)) * (n < 2 ? 70 : 35) })) };
     });
-    groups.forEach(g => { g.cells.forEach(paint); if (!calm) near.observe(g.box); });
+    groups.forEach(g => { g.cells.forEach(paint); if (!calm) { if (phone) g.box.classList.add('raw'); near.observe(g.box); } });
   }
   function tick(now) {
     raf = 0; let busy = false; const dt = Math.min(80, now - prev || 16); prev = now;
     for (const g of groups) {
       if (!g.on) continue;
-      const idle = phone && mx === OFF && gx === OFF, boxes = idle ? null : g.cells.map(c => c.el.getBoundingClientRect());
+      const boxes = g.cells.map(c => c.el.getBoundingClientRect());
       g.cells.forEach((c, i) => {
         if (now - g.born < c.d) { busy = true; return; }
-        if (idle) { if (c.p > .004) { c.p *= Math.exp(-dt / 140); if (c.p <= .004) c.p = 0; paint(c); busy = true; } return; }
         const r = boxes[i], x = r.left + r.width / 2, y = r.top + r.height / 2, reach = Math.max(180, r.width * 1.5);
         const far = Math.min(Math.hypot(mx - x, (my - y) * .8), Math.hypot(gx - x, (gy - y) * .5));
         const d = Math.max(0, 1 - far / reach) - c.p, glide = 1 - Math.exp(-dt / 140);
@@ -125,7 +138,11 @@
       }
     }, { passive: true });
     document.addEventListener('pointerleave', e => { if (phone && e.pointerType !== 'mouse') return; mx = my = OFF; wake(); });
-    if (phone) addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; mx = e.clientX; my = e.clientY; moved = performance.now(); wake(); kick(); });
+    if (phone) addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; mx = e.clientX; my = e.clientY; moved = performance.now(); kick();
+      groups.forEach(g => { if (!g.on) return; const rs = g.cells.map(c => c.el.getBoundingClientRect()); rs.forEach((r, i) => {
+        const far = Math.hypot(mx - r.left - r.width / 2, (my - r.top - r.height / 2) * .8), k = 1 - far / Math.max(180, r.width * 1.5); if (k > 0) crumble(g.cells[i], k, far * .6);
+      }); });
+    });
     const lift = e => { if (e.pointerType !== 'mouse') setTimeout(() => { mx = my = OFF; wake(); }, 400); };
     addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
     /* пока никто не водит курсором, по имени три раза пробегает волна */
@@ -134,6 +151,7 @@
       if (!waves) return; setTimeout(wave, 6500);
       if (document.hidden || scrollY > innerHeight * .5 || performance.now() - moved < 4000) return;
       waves--; const t0 = performance.now(), r = hero.getBoundingClientRect();
+      if (phone) { groups.slice(0, 2).forEach(g => { const rs = g.cells.map(c => c.el.getBoundingClientRect().left); g.cells.forEach((c, i) => crumble(c, .9, rs[i] / innerWidth * 1100)); }); return; }
       const run = now => { const k = (now - t0) / 1700; if (k > 1) { gx = gy = OFF; wake(); return; } gx = -200 + k * (innerWidth + 400); gy = r.top + r.height * .45; wake(); requestAnimationFrame(run); };
       requestAnimationFrame(run);
     };
@@ -192,9 +210,9 @@
     const top = scene.getBoundingClientRect().top, bh = beats[0].offsetHeight || 1, want = Math.max(0, Math.min(figs.length - 1, -top / bh));
     const glide = 1 - Math.exp(-Math.min(80, now - last) / 95); last = now;
     at = calm || Math.abs(want - at) > 1.5 ? want : at + (want - at) * glide;
-    texts.forEach((t, i) => { const off = i - -top / bh, o = calm ? 1 : Math.max(0, Math.min(1, off > 0 ? 1.9 - off * 2.2 : 1.7 + off * (small ? 4.4 : 2.6))).toFixed(phone ? 2 : 3); if (t.o !== o) t.style.opacity = t.o = o; });
-    const n = Math.min(figs.length - 2, Math.floor(at)), f = Math.max(0, Math.min(1, (at - n - .28) / .5)), A = figs[n], B = figs[n + 1], paths = PALETTE.map(() => new Path2D());
     const box = cv.getBoundingClientRect(), px = mx - box.left, py = my - box.top;
+    texts.forEach((t, i) => { const off = i - -top / bh; if (phone) { const on = calm || off < .65 && off > -.2; if (t.o !== on) t.classList.toggle('off', !(t.o = on)); return; } const o = calm ? 1 : Math.max(0, Math.min(1, off > 0 ? 1.9 - off * 2.2 : 1.7 + off * (small ? 4.4 : 2.6))).toFixed(3); if (t.o !== o) t.style.opacity = t.o = o; });
+    const n = Math.min(figs.length - 2, Math.floor(at)), f = Math.max(0, Math.min(1, (at - n - .28) / .5)), A = figs[n], B = figs[n + 1], paths = PALETTE.map(() => new Path2D());
     dots.forEach((d, i) => {
       const a = A[i], b = B[i]; if (phone && i && (f === 0 ? a === A[i - 1] : f === 1 ? b === B[i - 1] : a === A[i - 1] && b === B[i - 1])) return; // совпавшие точки не рисуем дважды
       const q = calm ? +(f > .5) : ease(Math.max(0, Math.min(1, f * 1.7 - d.d * .7))), arc = Math.sin(q * Math.PI), dx = b[0] - a[0], dy = b[1] - a[1];
@@ -240,13 +258,19 @@
     light: { boxes: [[13.8, 22.4, 27.0, 31.6], [8.8, 44.0, 40.2, 54.4], [33.7, 1.5, 27.4, 37.2], [44.9, 26.4, 28.5, 39.2], [58.7, 1.4, 27.1, 35.5]],
       ru: ['5 яблок', 'Те же пять яблок при свете.', 'Пять яблок на старом стуле'], en: ['5 apples', 'The same five apples in good light.', 'Five apples on an old chair'] },
   };
-  const scan = $('#scan'), curtain = $('#curtain'), marks = $('#boxes'), found = $('#found'); let auto = 0, shot = 'trick';
+  const scan = $('#scan'), curtain = $('#curtain'), marks = $('#boxes'), found = $('#found'); let auto = 0, shot = 'trick', ride = null;
+  const halt = () => { cancelAnimationFrame(auto); ride?.cancel(); ride = null; };
   const shift = v => {
-    scan.style.setProperty('--x', v); let n = 0;
+    if (!ride) scan.style.setProperty('--x', v); let n = 0;
     [...marks.children].forEach((el, i) => { const [x, , w] = FRUIT[shot].boxes[i], on = v >= x + w / 2; el.classList.toggle('on', on); n += on; });
-    const s = found.textContent; found.textContent = n; if (s !== '' + n && !calm) found.animate([{ transform: 'scale(1.3)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    const s = found.textContent; if (s === '' + n) return; found.textContent = n; if (!calm) found.animate([{ transform: 'scale(1.3)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
   };
-  const sweep = () => { cancelAnimationFrame(auto); const t0 = performance.now(), go = now => { const v = Math.min(1, Math.max(0, now - t0 - 350) / 2100) * 100; curtain.value = v; shift(v); auto = v < 100 ? requestAnimationFrame(go) : 0; }; shift(0); auto = requestAnimationFrame(go); };
+  const sweep = () => {
+    halt(); shift(0); const t0 = performance.now();
+    if (phone) ride = $('.line', scan).animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], { duration: 2100, delay: 350, fill: 'both' });
+    const go = now => { const v = Math.min(1, Math.max(0, now - t0 - 350) / 2100) * 100; if (v === 100) halt(); if (!ride) curtain.value = v; shift(v); auto = v < 100 ? requestAnimationFrame(go) : 0; };
+    auto = requestAnimationFrame(go);
+  };
   const caption = () => { const f = FRUIT[shot], [total, hint, alt] = f[lang]; $('#hint').textContent = hint; $('#fruit').alt = alt; curtain.setAttribute('aria-valuetext', total); };
   const pick = key => {
     shot = key; $('#fruit').src = PICS['fruit-' + key]; $$('#picks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.shot === key));
@@ -254,28 +278,41 @@
     caption(); calm ? shift(100) : sweep();
   };
   $$('#picks button').forEach(b => b.onclick = () => pick(b.dataset.shot));
-  curtain.oninput = () => { cancelAnimationFrame(auto); shift(+curtain.value); };
+  curtain.oninput = () => { halt(); shift(+curtain.value); };
   /* Телефон: шторку можно вести пальцем по любому месту фото, вертикальный жест листает страницу */
   let grab = null;
-  const slide = e => { const r = scan.getBoundingClientRect(), v = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); cancelAnimationFrame(auto); curtain.value = v; shift(v); };
+  const slide = e => { const r = scan.getBoundingClientRect(), v = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); halt(); curtain.value = v; shift(v); };
   scan.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') grab = { x: e.clientX, on: false }; });
   scan.addEventListener('pointermove', e => { if (!grab) return; if (!grab.on && Math.abs(e.clientX - grab.x) > 6) { grab.on = true; scan.setPointerCapture(e.pointerId); } if (grab.on) slide(e); });
   scan.addEventListener('pointerup', e => { if (grab) slide(e); grab = null; });
   scan.addEventListener('pointercancel', () => { grab = null; });
-  /* Нижнее меню на телефоне: появляется, когда листаешь вверх, прячется, когда читаешь дальше */
-  const dock = $('#dock'); let lastY = scrollY, up = 0;
-  const showDock = on => { if (dock.inert === !on) return; dock.inert = !on; dock.classList.toggle('on', on); };
-  addEventListener('scroll', () => {
-    const y = scrollY, d = y - lastY; lastY = y; up = d < 0 ? up - d : 0;
-    if (y < innerHeight * .7 || d > 2) showDock(false); else if (up > 24 && document.activeElement !== $('#q')) showDock(true);
-  }, { passive: true });
-  $('#q').addEventListener('focus', () => showDock(false));
+  if (phone) {
+    /* Нижнее меню: стоит на месте всё время между обложкой и контактами, прячется, пока печатают вопрос */
+    const dock = $('#dock'), hide = { hero: true, end: false, typing: false };
+    const set = (k, v) => { hide[k] = v; const on = !hide.hero && !hide.end && !hide.typing; dock.inert = !on; dock.classList.toggle('on', on); };
+    new IntersectionObserver(([e]) => set('hero', e.isIntersecting), { rootMargin: '-30% 0px 100% 0px' }).observe($('.hero'));
+    new IntersectionObserver(([e]) => set('end', e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: '0px 0px -25% 0px' }).observe($('#contact'));
+    $('#q').addEventListener('focus', () => set('typing', true)); $('#q').addEventListener('blur', () => set('typing', false));
+    const here = new IntersectionObserver(es => es.forEach(e => { const a = $(`a[href="#${e.target.id}"]`, dock); e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -55% 0px' });
+    ['#projects', '#path', '#wins'].forEach(s => here.observe($(s)));
+
+    /* Появление блоков: на компьютере оно привязано к прокрутке, здесь запускается один раз при входе снизу.
+       Назад сбрасывается, только когда блок снова ушёл под нижний край */
+    if (!calm) {
+      const enter = new IntersectionObserver(es => es.forEach(e => {
+        const el = e.target.matches('.edge') ? e.target.parentElement : e.target;
+        if (e.isIntersecting) el.classList.add('in'); else if (e.boundingClientRect.top > innerHeight / 2) el.classList.remove('in');
+      }), { rootMargin: '0px 0px -7% 0px' });
+      $$('.tile, .team, .frames figure').forEach(el => enter.observe(el));
+      $$('.dotty').forEach(el => { const i = document.createElement('i'); i.className = 'edge'; i.setAttribute('aria-hidden', 'true'); el.append(i); enter.observe(i); });
+    }
+  }
 
   /* Пример проигрывается каждый раз, когда к нему возвращаются. Карточки накрывают друг друга,
      поэтому считаем открытую часть: до края экрана или до верха следующей карточки */
   if (!calm) {
     const labs = $$('.lab'), demos = labs.map(l => ({ el: $('.demo', l), ready: true })); let due = 0;
-    const rewind = el => { if (el === scan) { cancelAnimationFrame(auto); curtain.value = 0; shift(0); } else { el.classList.remove('run'); el.classList.add('wait'); } };
+    const rewind = el => { if (el === scan) { halt(); curtain.value = 0; shift(0); } else { el.classList.remove('run'); el.classList.add('wait'); } };
     const check = () => {
       due = 0; const tops = labs.map(l => l.getBoundingClientRect().top);
       demos.forEach((d, i) => {
