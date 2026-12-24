@@ -23,8 +23,8 @@
       'Сейчас это моя главная тема. В Get Ready пять агентов вместе помогают учить язык.',
       'That\'s my main interest right now. In Get Ready, five agents work together to help you learn a language.', '#getready', 'Посмотреть Get Ready', 'See Get Ready'],
     study: [/(^|\s)уч|кто ты|о себе|новосиб|who are you|about you|мифи|сунц|нгу|курс|универ|школ|stud|universit|school|mephi/i,
-      'Первый курс МИФИ, программная инженерия и ИИ. До этого три года учился в СУНЦ НГУ.',
-      'First year at MEPhI, software engineering and AI. Before that I spent three years at SESC NSU.', '#path', 'Как я сюда пришёл', 'How I got here'],
+      'Первый курс МИФИ, программная инженерия ИИ, учусь на бюджете. До этого три года учился в СУНЦ НГУ.',
+      'First year at MEPhI, AI software engineering, on a state-funded place. Before that I spent three years at SESC NSU.', '#path', 'Как я сюда пришёл', 'How I got here'],
     photo: [/фот|видео|снима|камер|photo|video|camera/i,
       'Да, снимаю и фото, и видео. Пара кадров есть внизу страницы.',
       'Yes, both photos and videos. There are a few shots at the bottom of the page.', '#photo', 'Показать кадры', 'Show me'],
@@ -335,7 +335,7 @@
     items.forEach(i => i.at ? i.el.setAttribute(i.at, i[l]) : i.el.textContent = i[l]);
     const b = $('#lang'); b.textContent = l === 'en' ? 'Русский' : 'English'; b.lang = l === 'en' ? 'ru' : 'en';
     turn++; if ($('.msg.me-q')) { const m = items.find(i => i.el.classList.contains('msg')); m.el.textContent = m[l]; log.replaceChildren(m.el); }
-    split(); mark(cur); caption(); try { localStorage.setItem('lang', l); } catch {}
+    split(); mark(cur); caption(); if (figs.length) { build(); kick(); } try { localStorage.setItem('lang', l); } catch {}
   }
   $('#lang').onclick = () => setLang(lang === 'ru' ? 'en' : 'ru');
   let saved = null; try { saved = localStorage.getItem('lang'); } catch {}
