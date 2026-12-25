@@ -56,8 +56,9 @@ html[lang=en] .hero .front{font-size:.92em;width:2.9em}
 
 .ask{background:var(--sky);overflow:clip}
 .ask-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,80px);align-items:end}
-.tile{align-self:end;margin-bottom:112px;padding-top:12%;border-radius:40px;background:var(--hot);overflow:hidden}
-.selfie{width:100%;height:auto}
+.tile{--cap:19%;position:relative;align-self:end;margin-block:48px 112px;padding-inline:8%;clip-path:inset(-40px 0 0 round 40px)} /* голова выше плашки: фон начинается ниже на --cap */
+.tile::before{content:"";position:absolute;inset:var(--cap) 0 0;border-radius:40px;background:var(--hot)}
+.talk{position:relative;width:100%;height:auto;transform-origin:50% 100%}
 .chat{padding-block:96px 112px}
 .log{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:176px;margin-top:24px}
 .msg{align-self:flex-start;max-width:min(50ch,94%);padding:16px 24px;border-radius:28px 28px 28px 6px;background:var(--white);font-size:18px;transform-origin:0 100%}
@@ -115,7 +116,7 @@ form button:hover{transform:scale(1.07)}form button:active{transform:scale(.92)}
   @keyframes up{to{transform:translateY(38%)}}
   .shot img{animation:pan linear both;animation-timeline:--s}
   @keyframes pan{from{transform:scale(1.12) translateX(5%)}50%{transform:none}to{transform:scale(1.12) translateX(-5%)}}
-  .selfie{animation:peek linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
+  .talk{animation:peek linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
   @keyframes peek{from{transform:translateY(46%)}}
   .dotty::after{animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
   @keyframes grow{from{--k:.05}}
@@ -226,7 +227,7 @@ picture{display:contents}.dock{display:none}
   .intro{position:relative;inset:auto;max-width:none;padding-inline:20px;margin-top:20px}
   .intro p{font-size:19px}
   .ask-in{grid-template-columns:minmax(0,1fr);gap:0}
-  .chat{padding-block:88px 24px}.tile{order:2;margin:8px 0 128px;border-radius:32px}
+  .chat{padding-block:88px 24px}.tile{order:2;margin:8px 0 128px}
   .log{min-height:196px}
   .projects{padding-block:88px 136px}
   .reel{--w:88cqi;margin-top:36px}
@@ -279,13 +280,13 @@ picture{display:contents}.dock{display:none}
 .touch .beats li>div{transition:opacity .25s linear}.touch .beats .off{opacity:0}
 .edge{position:absolute;inset:auto 0 0;height:60px;pointer-events:none;visibility:hidden}
 @media (prefers-reduced-motion:no-preference){
-  .touch :is(.card,.shot img,.selfie,.team,.frames figure){animation:none}
+  .touch :is(.card,.shot img,.talk,.team,.frames figure){animation:none}
   .touch .hero .back,.touch .dotty::after{animation:none}
   .touch .dotty{overflow:clip}.touch .dotty::after{transition:transform .8s var(--out)}.touch .dotty:not(.in)::after{transform:translateY(100%)}
   .touch .card{transition:transform .55s var(--out)}.touch .shot img{transition:transform .8s var(--out)}
   .touch .right .card{transform:perspective(1400px) translateX(-7%) rotateY(-26deg) scale(.9)}.touch .left .card{transform:perspective(1400px) translateX(7%) rotateY(26deg) scale(.9)}
   .touch :is(.left,.right) .shot img{transform:scale(1.12)}
-  .touch .selfie{transition:transform .9s var(--spring)}.touch .tile:not(.in) .selfie{transform:translateY(46%)}
+  .touch .talk{transition:transform .9s var(--spring)}.touch .tile:not(.in) .talk{transform:translateY(46%)}
   .touch .team{transition:transform .8s var(--out)}.touch .team:not(.in){transform:scale(.8)}
   .touch .frames figure{transition:transform .9s var(--out)}.touch .frames figure:not(.in){transform:translate(var(--fx,0),24%) rotate(var(--fr,0deg)) scale(.76)}
 }

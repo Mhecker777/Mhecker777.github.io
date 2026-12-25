@@ -47,7 +47,7 @@
       if (t !== turn) return;
       $('.typing')?.remove(); const p = bubble(a[en ? 2 : 1]);
       if (a[3]) { const l = document.createElement('a'); l.href = a[3]; l.textContent = a[en ? 5 : 4]; p.append(' ', l); }
-      if (!calm) $('#tile img').animate([{ translate: '0 0' }, { translate: '0 -5%', offset: .35 }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      if (!calm) $('#tile img').animate([{ scale: 1 }, { scale: 1.045, offset: .35 }, { scale: 1 }], { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)' });
     }, wait);
   }
   $$('#asks button').forEach(b => b.onclick = () => ask(b.textContent, b.dataset.q));
