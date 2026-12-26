@@ -22,7 +22,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff4f14'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' fill='none' stroke='white' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/handjet-cyr.woff2" as="font" type="font/woff2" crossorigin media="(max-width:860px)">
 <link rel="preload" href="fonts/geologica-cyr.woff2" as="font" type="font/woff2" crossorigin media="(max-width:860px)">
-<link rel="stylesheet" href="css/style.css?v=de82c245">
+<link rel="stylesheet" href="css/style.css?v=7feb0806">
 <script>document.documentElement.classList.add('js'); if (matchMedia('(max-width:860px), (pointer:coarse)').matches) document.documentElement.classList.add('touch')</script>
 </head>
 <body>
@@ -80,7 +80,7 @@
   <div class="wrap projects-head">
     <h2 data-en="Projects">Проекты</h2>
     <div class="ctrl">
-      <span id="count" aria-live="polite">1 из 4</span>
+      <span id="count" aria-live="polite">1 из 6</span>
       <button type="button" id="prev" aria-label="Предыдущий проект" data-en-aria="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
       <button type="button" id="next" aria-label="Следующий проект" data-en-aria="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
     </div>
@@ -105,7 +105,6 @@
         <h3>Get Ready</h3>
         <p data-en="Helps you prepare for IELTS and Russian school exams. It tests your level, builds a daily plan and changes it based on your mistakes. In the chat, AI agents explain grammar, work through texts and make flashcards. We are a team of five; I own the language model layer and the text agent.">Помогает готовиться к IELTS, ЕГЭ и ОГЭ. Проверяет уровень, составляет план на каждый день и меняет его по ошибкам. В чате ИИ-агенты объясняют грамматику, разбирают тексты и делают карточки. Нас в команде пятеро, на мне работа с языковыми моделями и агент для текстов.</p>
         <p class="stack">Python, FastAPI, React, SQLite</p>
-        <a class="go" href="https://github.com/Mhecker777/GetReady" data-en="First version on GitHub">Первая версия на GitHub</a>
       </div>
     </div>
     </article>
@@ -130,6 +129,28 @@
         <p data-en="Lays out the tasks of six teams across sprints, counting people's hours and dependencies, and shows what each stuck task is waiting for. If a team is short of people, it finds someone in another one. A star map marks skills only one person has: 87 of 117 in the hackathon data.">Раскладывает задачи шести команд по спринтам с учётом часов и зависимостей и показывает, чего ждёт застрявшая задача. Если в команде не хватает рук, находит специалиста в другой. Звёздная карта отмечает навыки, которыми владеет только один человек: в данных хакатона 87 из 117.</p>
         <p class="stack">Python, Streamlit, Plotly, NetworkX</p>
         <a class="go" href="https://github.com/Mhecker777/planirovanie-komand-i-zvyozdnaya-karta_Postcode-hackaton" data-en="Code on GitHub">Код на GitHub</a>
+      </div>
+    </div>
+    </article>
+
+    <article class="slide" data-tone="4" id="dovod"><div class="card">
+      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/dovod.webp"><img src="img/dovod.jpg" width="1280" height="961" loading="lazy" decoding="async" alt="Довод проверил договор подряда: высокий риск, аванс не вернут при отказе" data-en-alt="Dovod has checked a repair contract: high risk, the advance is not refunded on cancellation"></picture></div>
+      <div class="about">
+        <h3 data-en="Dovod">Довод</h3>
+        <p data-en="Helps you run court cases. You upload the documents, and AI sorts them into cases, enters the deadlines and shows what still needs a reply. It highlights risky terms in contracts and finds hidden text. Next to every law it cites, you can see whether it opened the source.">Помогает вести судебные дела. Загружаешь документы, а ИИ раскладывает их по делам, вносит сроки и показывает, на что ещё не ответили. В договорах подсвечивает опасные условия и находит скрытый текст. У каждой ссылки на закон видно, открывал ли ИИ источник.</p>
+        <p class="stack">TypeScript, React, Fastify, PostgreSQL</p>
+      </div>
+    </div>
+    </article>
+
+    <article class="slide" data-tone="5" id="olimpia"><div class="card">
+      <div class="shot"><picture><source media="(max-width:860px)" srcset="img/m/olimpia.webp"><img src="img/olimpia.jpg" width="1240" height="850" loading="lazy" decoding="async" alt="Обложка навыка «Олимпия»: бегун из ярких брызг краски" data-en-alt="Olimpia cover: a runner made of bright paint splashes"></picture></div>
+      <div class="about">
+        <h3 data-en="Olimpia">Олимпия</h3>
+        <p class="medal" data-en="A skill for Alice, Yandex's voice assistant">Навык для Алисы</p>
+        <p data-en="Helps you prepare for GTO, the Russian national fitness tests. It lists the standards for your age, gives advice on each one and explains how to sign up. Works on phones and on smart speakers with Alice.">Помогает подготовиться к сдаче ГТО. Называет нормативы для твоего возраста, даёт к ним советы и объясняет, как записаться. Работает в телефоне и на колонках с Алисой.</p>
+        <p class="stack" data-en="Yandex Dialogs">Яндекс Диалоги</p>
+        <a class="go" href="https://dialogs.yandex.ru/store/skills/c1db0464-sdaj-gto" data-en="Open in the Alice catalogue">Открыть в каталоге Алисы</a>
       </div>
     </div>
     </article>

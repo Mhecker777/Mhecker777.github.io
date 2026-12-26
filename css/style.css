@@ -5,7 +5,7 @@
 @font-face{font-family:Handjet;src:url(../fonts/handjet-lat.woff2) format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0000-00FF,U+2000-206F}
 :root{
   --hot:#ff4f14;--sky:#cfe0f5;--denim:#14264a;--white:#fbfdff;--ink:#0b1430;--mute:#44547a;
-  --t-fruit:#ff5a4a;--t-ready:#7fb2ff;--t-energy:#3fd49a;--t-star:#ffc928;
+  --t-fruit:#ff5a4a;--t-ready:#7fb2ff;--t-energy:#3fd49a;--t-star:#ffc928;--t-law:#b9a6ff;--t-run:#ff9cc8;
   --face:Geologica,system-ui,-apple-system,sans-serif;--pixel:Handjet,Geologica,monospace;
   --spring:linear(0,.36 12%,.83 26%,1.05 38%,1.08 46%,1.02 62%,.995 78%,1);--out:cubic-bezier(.2,.8,.2,1);
 }
@@ -94,7 +94,7 @@ form button:hover{transform:scale(1.07)}form button:active{transform:scale(.92)}
 .reel.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .slide{--tone:var(--t-fruit);flex:0 0 var(--w);scroll-snap-align:center;display:grid}
 .card{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:clamp(24px,4cqi,56px);min-height:500px;padding:clamp(24px,3.6cqi,48px);padding-right:0;border-radius:40px;background:var(--tone);color:var(--ink);overflow:clip}
-.slide[data-tone="1"]{--tone:var(--t-ready)}.slide[data-tone="2"]{--tone:var(--t-energy)}.slide[data-tone="3"]{--tone:var(--t-star)}
+.slide[data-tone="1"]{--tone:var(--t-ready)}.slide[data-tone="2"]{--tone:var(--t-energy)}.slide[data-tone="3"]{--tone:var(--t-star)}.slide[data-tone="4"]{--tone:var(--t-law)}.slide[data-tone="5"]{--tone:var(--t-run)}
 .about{order:-1;display:flex;flex-direction:column;align-items:flex-start}
 .about h3{font-size:clamp(60px,7cqi,100px);line-height:.8}
 .about p{margin-top:16px;max-width:42ch}
@@ -107,7 +107,8 @@ form button:hover{transform:scale(1.07)}form button:active{transform:scale(.92)}
 .shot{align-self:center;height:88%;min-height:340px;border-radius:24px 0 0 24px;overflow:hidden;transition:transform .7s var(--out)}
 .card:hover .shot{transform:translateX(-12px)}
 .shot img{width:100%;height:100%;object-fit:cover;object-position:0 0;-webkit-user-drag:none}
-@media (min-width:861px){.about .stack{margin-bottom:24px}}
+@media (min-width:861px){.about .stack{margin-bottom:24px}.about .stack:last-child{margin-block:auto 0;padding-top:24px}} /* без ссылки стек встаёт на её место */
+#olimpia .shot img{object-position:50% 50%}
 #postenergy .shot img{object-position:100% 100%} /* справа внизу подпись OpenStreetMap, её нельзя обрезать */
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
   .slide{view-timeline:--s inline}.card{animation:turn linear both;animation-timeline:--s}
