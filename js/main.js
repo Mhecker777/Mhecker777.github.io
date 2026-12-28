@@ -307,12 +307,14 @@ const drawer = (box, before) => {
   $$('.poster', wall).forEach(p => p.addEventListener('click', () => open(p)));
 }
 { // Дипломы листаются кнопками, стрелками и пальцем
-  const box = $('#proof-box'), pic = $('#proof-pic'), name = $('#proof-name'), rows = $$('[data-proof]'); let n = 0, x0 = null;
-  const src = i => `img/d/${rows[(i + rows.length) % rows.length].dataset.proof}.webp`;
-  const put = i => { n = (i + rows.length) % rows.length; pic.src = src(n); name.textContent = rows[n].getAttribute('aria-label').replace(/^[^:]+: /, '').replace(/^./, c => c.toUpperCase()); pic.alt = rows[n].getAttribute('aria-label'); return pic.decode().catch(() => { }); };
+  const box = $('#proof-box'), pic = $('#proof-pic'), name = $('#proof-name'), rows = [
+    ['nto', 'Победитель НТО, 2026', 'Winner, National Technology Olympiad, 2026'], ['dok', 'Лучший докладчик, 2025', 'Best speaker, 2025'], ['opp', 'Лучший оппонент, 2026', 'Best opponent, 2026'], ['atom', 'AtomAI Hack, II степень, 2026', 'AtomAI Hack, second degree, 2026'],
+    ['alisa', 'Хакатон Алисы, второе место, 2023', 'Alice hackathon, second place, 2023'], ['hod', '«Ход мысли», первое место, 2025', 'Khod Mysli, first place, 2025'], ['start', '«Научный старт», II степень, 2026', 'Nauchny Start, second degree, 2026'], ['sib', 'Сибирский турнир физиков, 2025', "Siberian Physicists' Tournament, 2025"]]; let n = 0, x0 = null;
+  const src = i => `img/d/${rows[(i + rows.length) % rows.length][0]}.webp`;
+  const put = i => { n = (i + rows.length) % rows.length; pic.src = src(n); const t = rows[n][en ? 2 : 1]; name.innerHTML = `${t} <span>${n + 1} ${en ? 'of' : 'из'} ${rows.length}</span>`; pic.alt = (en ? 'Diploma: ' : 'Диплом: ') + t; return pic.decode().catch(() => { }); };
   const turn = async d => { await put(n + d); if (!calm) pic.animate([{ transform: `translateX(${d * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' }); new Image().src = src(n + d); };
-  const open = drawer(box, p => { new Image().src = src(rows.indexOf(p) + 1); return put(rows.indexOf(p)); });
-  rows.forEach(b => b.addEventListener('click', () => open(b))); $$('.turn', box).forEach(b => b.addEventListener('click', () => turn(+b.dataset.step)));
+  const open = drawer(box, () => { new Image().src = src(1); return put(0); });
+  $('#proofs').addEventListener('click', () => open()); $$('.turn', box).forEach(b => b.addEventListener('click', () => turn(+b.dataset.step)));
   box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) turn(d); });
   pic.draggable = false; $('.frame', box).addEventListener('pointerdown', e => x0 = e.clientX);
   $('.frame', box).addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) turn(d < 0 ? 1 : -1); }, { passive: true });
