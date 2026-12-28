@@ -179,10 +179,10 @@ dialog h3{font:900 clamp(44px,5vw,80px)/.95 var(--f-big);font-stretch:62.5%;lett
 .shut{position:absolute;right:12px;top:12px;z-index:2;width:52px;height:52px;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:background-color .2s}
 .shut svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6}
 @media(hover:hover){.shut:hover{background:var(--red)}}
-dialog[open]{animation:open .45s var(--out)}
-@keyframes open{from{opacity:0;transform:translateY(40px) scale(.96)}}
-.vt dialog[open]{animation:none}
-::view-transition-group(card){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
+dialog:focus{outline:none}
+dialog[open]{will-change:transform}
+.js dialog .shot img{opacity:0;transition:opacity .25s}
+.js dialog .shot img.in{opacity:1}
 
 /* Победы */
 .wins{position:relative;background:var(--red);color:var(--ink);padding-bottom:clamp(110px,15vh,190px)}

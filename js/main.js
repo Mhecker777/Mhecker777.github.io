@@ -124,10 +124,10 @@ class Dots {
 }
 
 /* ---------- Один общий цикл кадров: спит, когда рисовать нечего ---------- */
-const all = [], steps = []; let raf = 0, was = 0, dt = 1 / 60;
+const all = [], steps = []; let hold = false, raf = 0, was = 0, dt = 1 / 60;
 const ease = rate => 1 - Math.exp(-dt * rate); // одинаково плавно и на 60, и на 120 герцах
 const wake = () => { raf ||= requestAnimationFrame(tick); };
-const tick = now => { raf = 0; dt = clamp((now - was) / 1000, .004, .12); was = now; let go = false; for (const s of steps) go = s(now) || go; for (const d of all) if (d.live && (d.dirty || d.busy)) { d.draw(); go = go || d.busy; } if (go) wake(); };
+const tick = now => { raf = 0; if (hold) return; dt = clamp((now - was) / 1000, .004, .12); was = now; let go = false; for (const s of steps) go = s(now) || go; for (const d of all) if (d.live && (d.dirty || d.busy)) { d.draw(); go = go || d.busy; } if (go) wake(); };
 addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { all.forEach(d => { d.rects = null; d.dirty = true; }); wake(); });
 
 /* Проявка: цвет заливает фото целиком от точки касания и так же уходит обратно.
@@ -263,11 +263,32 @@ function morph(d, ms, done) { const t = performance.now(), f = now => { const k 
   seen(cv, on => { live = on; if (on) { paint(performance.now()); wake(); } }); if (!calm) steps.push(now => { if (live) paint(now); return live; });
   new ResizeObserver(() => paint(calm ? 1200 : performance.now())).observe(cv);
 
-  // Афиша раскрывается в карточку
-  const box = $('#more-box'); let from = null;
-  const vt = (f, a, b) => { if (!document.startViewTransition || calm) { f(); return; } root.classList.add('vt'); a.style.viewTransitionName = 'card'; const t = document.startViewTransition(() => { a.style.viewTransitionName = ''; f(); b.style.viewTransitionName = 'card'; }); t.finished.finally(() => { a.style.viewTransitionName = b.style.viewTransitionName = ''; root.classList.remove('vt'); }); };
-  posters.forEach(p => p.addEventListener('click', () => { from = p; vt(() => { $$('article', box).forEach(a => { const on = a.dataset.card === p.dataset.open; a.classList.toggle('on', on); if (on) $('h3', a).id = 'box-title'; else $('h3', a).removeAttribute('id'); }); box.showModal(); box.scrollTop = 0; }, p, box); }));
-  const shut = () => vt(() => box.close(), box, from || box);
+  // Карточка проекта выезжает снизу целиком. Картинки загружаются заранее, а страница под карточкой замирает, чтобы ничего не дёргалось
+  const box = $('#more-box'), shots = $$('.shot img', box); let moving = false; box.tabIndex = -1;
+  const load = im => im.ready ??= (im.loading = 'eager', im.decode().catch(() => { }).then(() => im.classList.add('in')));
+  seen(wall, (on, io) => { if (on) { io.disconnect(); shots.forEach(load); } }, { rootMargin: '150% 0px' });
+  const slide = async show => {
+    if (calm) return;
+    moving = true;
+    const way = innerHeight - box.getBoundingClientRect().top + 10, o = { duration: show ? 520 : 300, easing: show ? 'cubic-bezier(.2,.9,.25,1)' : 'cubic-bezier(.5,0,.9,.5)', fill: 'both' };
+    const down = { transform: `translateY(${way}px)` }, up = { transform: 'none' }, off = { opacity: 0 }, lit = { opacity: 1 };
+    const a = [box.animate(show ? [down, up] : [up, down], o)];
+    try { a.push(box.animate(show ? [off, lit] : [lit, off], { ...o, easing: 'linear', pseudoElement: '::backdrop' })); } catch { }
+    await a[0].finished.catch(() => { });
+    if (!show) box.close();
+    a.forEach(x => x.cancel()); moving = false;
+  };
+  const open = async p => {
+    if (moving || box.open) return;
+    moving = true; const card = $(`[data-card=${p.dataset.open}]`, box);
+    await Promise.race([load($('.shot img', card)), new Promise(r => setTimeout(r, 350))]);
+    $$('article', box).forEach(a => { a.classList.toggle('on', a === card); if (a === card) $('h3', a).id = 'box-title'; else $('h3', a).removeAttribute('id'); });
+    const bar = innerWidth - root.clientWidth; root.style.overflow = 'hidden'; if (bar) document.body.style.paddingRight = bar + 'px'; hold = true;
+    box.showModal(); box.scrollTop = 0; box.focus({ preventScroll: true }); moving = false; await slide(true);
+  };
+  const shut = async () => { if (moving || !box.open) return; await slide(false); if (box.open) box.close(); };
+  box.addEventListener('close', () => { root.style.overflow = document.body.style.paddingRight = ''; hold = false; wake(); });
+  posters.forEach(p => p.addEventListener('click', () => open(p)));
   $('#shut').addEventListener('click', shut); box.addEventListener('click', e => { if (e.target === box) shut(); }); box.addEventListener('cancel', e => { e.preventDefault(); shut(); });
 }
 
