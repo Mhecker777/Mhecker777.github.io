@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="preload" href="fonts/noto-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/onest-cyr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=ec5074e0">
+<link rel="stylesheet" href="css/style.css?v=2bed01fa">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
   </div>
 </section>
 
-<section class="fruit" id="projects">
+<div class="pin" id="projects"><section class="fruit">
   <div class="fruit-in" id="fruitlens">
     <h2 class="big">FruitLens</h2>
     <div class="photo" id="photo">
@@ -66,15 +66,14 @@
       <a class="btn" href="https://github.com/Mhecker777/FruitLens" data-en="Code on GitHub">Код на GitHub</a>
     </div>
   </div>
-  <canvas class="edge" data-to="paper" aria-hidden="true"></canvas>
-</section>
+</section></div>
 
 <section class="dovod" id="dovod">
   <div class="wrap dovod-in">
     <div class="said">
       <h2 class="big" data-en="Dovod">Довод</h2>
       <p data-en="Helps you run court cases: sorts the documents, watches the deadlines, and finds risky terms and hidden text in contracts.">Помогает вести судебные дела: раскладывает документы, следит за сроками, а в договорах находит опасные условия и скрытый текст.</p>
-      <p class="do" id="do" data-en="Move the magnifier over the contract.">Поводи лупой по договору.</p>
+      <p class="do" id="do" data-en="The red strip reads the contract and finds the traps.">Красная полоса читает договор и находит подвох.</p>
       <ol class="finds" id="finds" aria-live="polite">
         <li data-find="a"><b data-en="They keep the advance">Аванс не вернут</b><span data-en="A consumer can cancel at any time and pay only for the work already done.">Потребитель может отказаться когда угодно и заплатить только за то, что уже сделано.</span></li>
         <li data-find="b"><b data-en="The price can go up">Цену поднимут без спроса</b><span data-en="The contractor can't raise a fixed price on their own.">Твёрдую цену подрядчик не может поднять сам.</span></li>
@@ -100,7 +99,7 @@
   </div>
 </section>
 
-<section class="wall" id="more">
+<div class="pin" id="more"><section class="wall">
   <div class="wrap">
     <h2 data-en="Four more on the wall">Ещё четыре на стене</h2>
     <div class="posters" id="posters">
@@ -110,10 +109,9 @@
       <button class="poster p-run" type="button" data-open="olimpia"><span class="art" aria-hidden="true"><img src="img/runner.webp" width="760" height="751" loading="lazy" decoding="async" alt=""></span><b data-en="Olimpia">Олимпия</b><span data-en="A fitness test skill for Alice">Навык Алисы для сдачи ГТО</span></button>
     </div>
   </div>
-  <canvas class="edge" data-to="red" aria-hidden="true"></canvas>
-</section>
+</section></div>
 
-<section class="wins" id="wins">
+<div class="pin" id="wins"><section class="wins">
   <div class="squad" id="squad"><div class="screen" id="team-screen"><picture><source media="(max-width:860px)" srcset="img/m/team.webp"><img src="img/team.jpg" width="2000" height="1334" loading="lazy" decoding="async" alt="Команда на фоне стенда Национальной технологической олимпиады" data-en-alt="The team in front of the National Technology Olympiad banner"></picture></div></div>
   <h2 class="sr" data-en="Wins">Победы</h2>
   <ul class="bill" id="bill">
@@ -123,11 +121,16 @@
     <li><b class="fit" data-en="SECOND DEGREE">ВТОРАЯ СТЕПЕНЬ</b><span data-en="AtomAI Hack at MEPhI, 2026, with FruitLens">AtomAI Hack в МИФИ, 2026, с проектом FruitLens</span></li>
     <li><b class="fit" data-en="SECOND PLACE">ВТОРОЕ МЕСТО</b><span data-en="Yandex hackathon of skills for Alice, 2023">Хакатон навыков Алисы от Яндекса, 2023</span></li>
   </ul>
-  <p class="rest" data-en="Also: prize winner of the Rosatom and Engineering olympiads, first place at Khod Mysli at MEPhI, second-degree diploma at Nauchny Start at NSU, prize winner of the Siberian Young Physicists' Tournament.">Ещё призёр «Росатома» и Инженерной олимпиады, первое место на «Ходе мысли» в МИФИ, диплом II степени «Научного старта» НГУ, призёр Сибирского турнира юных физиков.</p>
-  <canvas class="edge" data-to="ink" aria-hidden="true"></canvas>
-</section>
+  <dl class="rest">
+    <div><dt data-en="Khod Mysli, MEPhI">«Ход мысли», МИФИ</dt><dd data-en="First place">Первое место</dd></div>
+    <div><dt data-en="Rosatom olympiad">Олимпиада «Росатом»</dt><dd data-en="Prize winner">Призёр</dd></div>
+    <div><dt data-en="Engineering olympiad">Инженерная олимпиада</dt><dd data-en="Prize winner">Призёр</dd></div>
+    <div><dt data-en="Nauchny Start, NSU">«Научный старт», НГУ</dt><dd data-en="Second-degree diploma">Диплом II степени</dd></div>
+    <div><dt data-en="Siberian Physicists' Tournament">Сибирский турнир физиков</dt><dd data-en="Prize winner">Призёр</dd></div>
+  </dl>
+</section></div>
 
-<section class="path" id="path">
+<div class="pin" id="path"><section class="path">
   <div class="path-stage">
     <div class="screen" id="path-screen" aria-hidden="true"><img class="wide" src="img/stage.webp" width="1300" height="975" loading="lazy" decoding="async" alt=""><img class="wide" src="img/photo-cat.jpg" width="1500" height="1000" loading="lazy" decoding="async" alt=""></div>
     <ol class="beats" id="beats">
@@ -138,8 +141,7 @@
     </ol>
     <div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </div>
-  <canvas class="edge" data-to="paper" aria-hidden="true"></canvas>
-</section>
+</section></div>
 </main>
 
 <footer class="end" id="contact">
@@ -158,6 +160,6 @@
   <article data-card="starmap"><div class="shot"><img src="img/starmap.jpg" width="1400" height="983" loading="lazy" decoding="async" alt="План квартала: задачи шести команд разложены по спринтам" data-en-alt="Quarter plan: tasks of six teams laid out by sprint"></div><div><h3 data-en="Planner">Планировщик</h3><p data-en="Lays out the tasks of six teams across sprints, counting hours and dependencies, and finds people in other teams when hands are short. A star map marks skills only one person has. Made for PostCode Challenge by PochtaTech.">Раскладывает задачи шести команд по спринтам с учётом часов и зависимостей, а если рук не хватает, ищет людей в других командах. Звёздная карта отмечает навыки, которыми владеет только один человек. Сделан на PostCode Challenge от Почтатеха.</p><p class="stack">Python, Streamlit, Plotly, NetworkX</p><a class="btn" href="https://github.com/Mhecker777/planirovanie-komand-i-zvyozdnaya-karta_Postcode-hackaton" data-en="Code on GitHub">Код на GitHub</a></div></article>
   <article data-card="olimpia"><div class="shot"><img src="img/olimpia.jpg" width="1240" height="850" loading="lazy" decoding="async" alt="Обложка навыка «Олимпия»: бегун из ярких брызг краски" data-en-alt="Olimpia cover: a runner made of bright paint splashes"></div><div><h3 data-en="Olimpia">Олимпия</h3><p data-en="A skill for Alice, Yandex's voice assistant. Lists the GTO fitness standards for your age, gives advice on each one and explains how to sign up. Works on phones and smart speakers.">Навык для Алисы. Называет нормативы ГТО для твоего возраста, даёт к ним советы и объясняет, как записаться. Работает в телефоне и на колонках.</p><p class="stack" data-en="Yandex Dialogs">Яндекс Диалоги</p><a class="btn" href="https://dialogs.yandex.ru/store/skills/c1db0464-sdaj-gto" data-en="Open in the Alice catalogue">Открыть в каталоге Алисы</a></div></article>
 </dialog>
-<script src="js/main.js?v=48ebb217"></script>
+<script src="js/main.js?v=ccc5960f"></script>
 </body>
 </html>

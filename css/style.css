@@ -43,7 +43,12 @@ p{text-wrap:pretty}
 .screen canvas.dots{position:absolute;inset:0;width:100%;height:100%}
 .screen img,.screen .drawn{position:absolute;max-width:none;filter:grayscale(1) contrast(1.35)}
 .screen.on img,.screen .drawn{visibility:hidden}
-.edge{position:absolute;left:0;bottom:-1px;width:100%;height:min(42vh,400px);pointer-events:none;z-index:1}
+
+/* Экраны наезжают друг на друга прямым краем: прошлый стоит на месте, следующий его закрывает */
+.fruit,.dovod,.wall,.wins,.path,.end{isolation:isolate}
+.js .pin::after{content:"";display:block;height:100vh;height:100lvh}
+.js .pin>section{position:sticky;top:min(0px,calc(100vh - var(--h,100vh)));top:min(0px,calc(100lvh - var(--h,100lvh)))}
+.js .pin+*,.js main+.end{margin-top:-100vh;margin-top:-100lvh}
 
 /* Первый экран */
 .hero{position:relative;height:270vh;background:var(--ink)}
@@ -76,7 +81,7 @@ p{text-wrap:pretty}
 @media(hover:hover){.dock a:hover{background:var(--ink);color:var(--paper)}}
 
 /* FruitLens */
-.fruit{position:relative;overflow-x:clip;background:var(--ink);color:var(--paper);padding:clamp(40px,8vh,110px) 0 min(46vh,420px)}
+.fruit{position:relative;overflow-x:clip;background:var(--ink);color:var(--paper);padding:clamp(40px,8vh,110px) 0 clamp(90px,13vh,150px)}
 .fruit-in{position:relative;width:min(100%,1720px);margin-inline:auto;padding-inline:var(--pad);display:grid;grid-template-columns:minmax(0,30fr) minmax(0,64fr);column-gap:6%;align-items:end}
 .fruit .big{grid-column:1/-1;grid-row:1;position:relative;z-index:2;color:var(--red);font-size:min(19vw,330px);margin-bottom:-.32em;pointer-events:none}
 .photo{grid-column:2;grid-row:2;align-self:start;position:relative;aspect-ratio:4/3;touch-action:pan-y}
@@ -115,7 +120,7 @@ p{text-wrap:pretty}
 .js .finds li:not(.on){opacity:.16;transform:translateX(-10px)}
 .js .finds li:not(.on)::before{transform:scaleY(0)}
 .desk{padding:clamp(70px,11vh,130px) 0 clamp(60px,9vh,110px);display:grid;align-content:center;justify-items:center;gap:22px}
-.paper{position:relative;width:min(100%,620px);background:var(--paper);cursor:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.paper{position:relative;width:min(100%,620px);background:var(--paper);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .sheet{padding:clamp(28px,3.6vw,60px);font:400 clamp(17px,1.4vw,23px)/1.42 var(--f-doc)}
 .sheet h3{font:700 1.45em/1.1 var(--f-doc);text-align:center;margin-bottom:1.1em}
 .sheet p+p{margin-top:.75em}
@@ -123,19 +128,18 @@ p{text-wrap:pretty}
 .sheet mark.on{background-size:100% 3px}
 .js .ghost{color:transparent}
 .js .ghost mark.on{color:var(--red)}
-.xray{position:absolute;inset:0;background:var(--red);color:var(--paper);clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,50%));pointer-events:none}
+.xray{position:absolute;inset:0;background:var(--red);color:var(--paper);clip-path:inset(calc(var(--y,0px) - var(--r,0px)) 0 calc(100% - var(--y,0px) - var(--r,0px)) 0);pointer-events:none}
 .xray .ghost,.xray .ghost mark.on{color:var(--paper)}
 .xray mark,.xray mark.on{background:var(--paper);color:var(--red);box-shadow:0 0 0 3px var(--paper);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .xray .ghost mark,.xray .ghost mark.on{color:var(--red)}
-.rim{position:absolute;left:0;top:0;width:calc(var(--r,0px)*2);height:calc(var(--r,0px)*2);border-radius:50%;box-shadow:inset 0 0 0 5px var(--ink);transform:translate(calc(var(--x,0px) - 50%),calc(var(--y,0px) - 50%));pointer-events:none}
-.rim::after{content:"";position:absolute;left:84%;top:84%;width:46%;height:11px;background:var(--ink);transform-origin:0 50%;transform:rotate(45deg)}
+.rim{position:absolute;left:clamp(-34px,-2.4vw,-16px);right:clamp(-34px,-2.4vw,-16px);top:0;height:calc(var(--r,0px)*2);background:var(--red);transform:translateY(calc(var(--y,0px) - 50%));pointer-events:none}
 .stamp{position:absolute;right:-3%;bottom:-5%;padding:.16em .3em .2em;color:var(--red);box-shadow:inset 0 0 0 6px var(--red);background:var(--paper);font:900 clamp(40px,4.6vw,76px)/1 var(--f-big);font-stretch:62.5%;transform:rotate(-9deg);pointer-events:none;white-space:nowrap}
 .js .stamp:not(.on){opacity:0;transform:rotate(-2deg) scale(2.4)}
 .js .stamp.on{transition:transform .32s cubic-bezier(.5,0,.9,.4),opacity .1s}
 .fine{font-size:16px;color:var(--soft)}
 
 /* Афиши */
-.wall{position:relative;background:var(--paper);padding:clamp(80px,14vh,160px) 0 calc(min(46vh,420px) + 40px)}
+.wall{position:relative;background:var(--paper);padding:clamp(80px,14vh,160px) 0 clamp(110px,16vh,190px)}
 .wall h2{font:900 clamp(44px,6.4vw,112px)/.95 var(--f-big);font-stretch:62.5%;letter-spacing:-.02em;margin-bottom:.55em;text-wrap:balance}
 .posters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,28px)}
 .poster{container-type:inline-size;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;aspect-ratio:3/4.3;padding:7%;text-align:left;overflow:hidden;transform:rotate(var(--tilt));transition:transform .6s var(--out)}
@@ -181,7 +185,7 @@ dialog[open]{animation:open .45s var(--out)}
 ::view-transition-group(card){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
 
 /* Победы */
-.wins{position:relative;background:var(--red);color:var(--ink);padding-bottom:calc(min(46vh,420px) + 30px)}
+.wins{position:relative;background:var(--red);color:var(--ink);padding-bottom:clamp(110px,15vh,190px)}
 .squad{position:relative;height:min(62vw,96vh)}
 .squad img{width:100%;height:auto;top:min(0px,calc((min(62vw,96vh) - 66.7vw)*.3));left:0}
 .squad .screen:not(.on) img{mix-blend-mode:multiply}
@@ -190,10 +194,13 @@ dialog[open]{animation:open .45s var(--out)}
 .bill b{display:block;font:900 12vw/.78 var(--f-big);font-stretch:62.5%;letter-spacing:-.02em;white-space:nowrap;width:max-content;padding-bottom:.11em;will-change:transform}
 .bill li:nth-child(odd) b{color:var(--paper)}
 .bill span{font-weight:600;font-size:clamp(17px,1.5vw,26px);line-height:1.3}
-.rest{padding-inline:var(--pad);margin-top:clamp(36px,5vw,80px);max-width:calc(46em + 2*var(--pad));font-weight:500}
+.rest{margin:clamp(50px,6vw,100px) var(--pad) 0}
+.rest div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 30px;align-items:baseline;border-top:3px solid var(--ink);padding:clamp(12px,1.3vw,22px) 0 clamp(16px,1.6vw,28px)}
+.rest dt{font:900 clamp(33px,4.4vw,80px)/1 var(--f-big);font-stretch:62.5%;letter-spacing:-.015em}
+.rest dd{margin:0;font:900 clamp(26px,3vw,54px)/1 var(--f-big);font-stretch:62.5%;color:var(--paper);white-space:nowrap}
 
 /* История */
-.path{position:relative;height:560vh;padding-bottom:min(42vh,400px);background:var(--ink);color:var(--paper)}
+.path{position:relative;height:520vh;background:var(--ink);color:var(--paper)}
 .path-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
 .path .wide,.path .drawn{top:0;left:0;width:100%;height:100%;object-fit:cover}
 .beats{position:absolute;inset:auto 0 0 0;height:100vh;height:100svh}
@@ -232,6 +239,7 @@ dialog[open]{animation:open .45s var(--out)}
   .lead{max-width:56vw;font-size:17px;top:calc(env(safe-area-inset-top) + 18px)}
   .menu{top:calc(env(safe-area-inset-top) + 14px)}
   .menu nav{display:none}.menu .lang{margin:0;opacity:1;padding:8px 0}
+  .hero-btn{transition:background-color .25s,opacity .3s,visibility .3s}.hero-btn.off{opacity:0;visibility:hidden}
   .hero-btn{display:flex;position:absolute;z-index:4;left:var(--pad);right:var(--pad);top:calc(100svh - 78px - env(safe-area-inset-bottom))}
 
   .dock{left:12px;right:12px;transform:translateY(calc(100% + 40px))}
@@ -240,10 +248,9 @@ dialog[open]{animation:open .45s var(--out)}
 
   .fruit-in{display:block;padding-inline:0}
   .fruit .big{font-size:calc(var(--row)/4.12);margin-inline:var(--pad);transform:scaleY(1.5);transform-origin:0 100%;margin-bottom:-.24em}
-  .edge{height:32vh}
-  .fruit{padding:150px 0 34vh}
-  .wall{padding-bottom:34vh}
-  .wins{padding-bottom:36vh}
+  .fruit{padding:130px 0 120px}
+  .wall{padding-bottom:120px}
+  .wins{padding-bottom:130px}
   .tell{padding:34px var(--pad) 0;gap:18px}
   .count{font-size:34px}
   .note{min-height:0}
@@ -278,10 +285,13 @@ dialog[open]{animation:open .45s var(--out)}
   .squad{height:80vw}
   .squad img{width:126vw;left:-14vw;top:-3vw}
   .bill{margin-top:-9vw;gap:30px}
+  .bill span{font-size:18px}
   .bill b{transform-origin:0 0}
-  .rest{margin-top:44px}
+  .rest{margin-top:54px}
+  .rest div{grid-template-columns:minmax(0,1fr);padding:12px 0 18px}
+  .rest dt{font-size:min(9.3vw,64px)}.rest dd{font-size:min(7.6vw,50px)}
 
-  .path{height:510vh;padding-bottom:32vh}
+  .path{height:480vh}
   .beats li{bottom:100px;right:var(--pad)}
   .beats .big{font-size:calc(var(--row)/3.35)}
   .beats p{margin-left:-4px;padding:12px 14px}
@@ -306,7 +316,8 @@ dialog[open]{animation:open .45s var(--out)}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .hero{height:100vh}
-  .path{height:auto;padding-bottom:42vh}.path-stage{position:relative;height:auto;padding-block:80px 20px}
+  .js .pin::after{display:none}.js .pin>section{position:relative;top:0}.js .pin+*,.js main+.end{margin-top:0}
+  .path{height:auto}.path-stage{position:relative;height:auto;padding-block:80px 20px}
   .path .screen,.pips{display:none}
   .beats{position:static;height:auto;display:grid;gap:70px}.beats li{position:static;padding-inline:var(--pad)}
   .js .beats li,.js .beats p,.js .beats .big>i{visibility:visible;opacity:1;transform:none}
@@ -315,7 +326,7 @@ dialog[open]{animation:open .45s var(--out)}
 html:not(.js) .hero{height:100vh}
 html:not(.js) .path{height:auto}
 html:not(.js) .path-stage{position:relative;height:auto;padding-block:80px 60vh}
-html:not(.js) .path .screen,html:not(.js) .pips,html:not(.js) .edge,html:not(.js) .bar,html:not(.js) .do,html:not(.js) .picks,html:not(.js) .lang{display:none}
+html:not(.js) .path .screen,html:not(.js) .pips,html:not(.js) .bar,html:not(.js) .do,html:not(.js) .picks,html:not(.js) .lang{display:none}
 html:not(.js) .beats{position:static;height:auto;display:grid;gap:70px}
 html:not(.js) .beats li{position:static;padding-inline:var(--pad)}
 html:not(.js) dialog{display:none}

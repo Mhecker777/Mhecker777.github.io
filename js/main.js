@@ -51,19 +51,19 @@ void main(){
     float g=.039+(.085*f+.05*exp(-u*26.))*(1.-dark);
     bg=vec4(vec3(g),1)*smoothstep(-.8,.8,p.x-e);
   }
-  float d=distance(p,lens),near=lr>1.?1.-smoothstep(lr*.62,lr,d):0.;
+  float d=distance(p,lens),bw=min(R.x,R.y)*.3,near=lr>1.?1.-smoothstep(lr-bw,lr,d):0.;
   vec2 q=Q*p/cell;float s=.5+.25*(cos(6.2832*q.x)+cos(6.2832*q.y));vec2 c=s<.5?floor(q)+.5:floor(q+.5),cp=c*cell*Q;
   float sn=smoothstep(11.,34.,cell/dpr),l=log2(max(cell/3.,1.))*.8;
   vec2 sp=mix(p,cp,sn);
   vec4 A=S(ta,ra,sp,l);float t=T(A),a=A.a;
   if(mx>.001){vec4 B=S(tb,rb,sp,l);float h=fract(sin(dot(c,vec2(12.98,78.23)))*43758.5),m=smoothstep(h*.5,h*.5+.5,mx);t=mix(t,T(B),m);a=mix(a,B.a,m);}
   vec2 v=p/R;
-  t*=smoothstep(0.,max(fe.x,1e-4),v.y)*smoothstep(0.,max(fe.y,1e-4),1.-v.y)*smoothstep(0.,max(fe.z,1e-4),v.x)*smoothstep(0.,max(fe.w,1e-4),1.-v.x);
+  float fd=smoothstep(0.,max(fe.x,1e-4),v.y)*smoothstep(0.,max(fe.y,1e-4),1.-v.y)*smoothstep(0.,max(fe.z,1e-4),v.x)*smoothstep(0.,max(fe.w,1e-4),1.-v.x);t*=fd;
   t=mix(t,inv>.5?0.:1.,dark);
   float w=min(1.5/cell,.45),k=smoothstep(-w,w,t*(1.+2.*w)-w-s);
   float r=clamp(rev*1.5-p.y/R.y*.5,0.,1.),m=rev>=1.?1.:smoothstep(-w,w,r*(1.+2.*w)-w-s);
   vec4 f=inv>.5?mix(ink,paper,k)*m*a:mix(paper,ink,k)*a*m;
-  if(near>0.){float z=smoothstep(-w,w,near*(1.+2.*w)-w-s);vec4 P=S(ta,ra,p,0.);vec3 g=mix(vec3(dot(P.rgb,vec3(.33))),P.rgb,1.12);f=mix(f,vec4(clamp(g*lit,0.,1.),P.a),z*step(.002,P.a+bg.a+inv+a));}
+  if(near>0.){float z=smoothstep(-w,w,near*(1.+2.*w)-w-s);vec4 P=S(ta,ra,p,0.);vec3 g=mix(vec3(dot(P.rgb,vec3(.33))),P.rgb,1.12);f=mix(f,vec4(clamp(g*lit,0.,1.),P.a)*fd,z);}
   o=f+bg*(1.-f.a);
 }`;
 const INK = [.039, .039, .039, 1], PAPER = [1, 1, 1, 1], NONE = [0, 0, 0, 0];
@@ -130,16 +130,21 @@ const wake = () => { raf ||= requestAnimationFrame(tick); };
 const tick = now => { raf = 0; dt = clamp((now - was) / 1000, .004, .12); was = now; let go = false; for (const s of steps) go = s(now) || go; for (const d of all) if (d.live && (d.dirty || d.busy)) { d.draw(); go = go || d.busy; } if (go) wake(); };
 addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { all.forEach(d => { d.rects = null; d.dirty = true; }); wake(); });
 
-/* Лупа с цветным снимком: идёт за мышкой или пальцем, а без них гуляет сама */
-const lensOn = (dots, zone, size, path) => {
-  const u = dots.u, L = { x: 0, y: 0, tx: 0, ty: 0, on: 0, last: -1e5, init: false };
-  const go = e => { const b = dots.box.getBoundingClientRect(); L.tx = e.clientX - b.left; L.ty = e.clientY - b.top; L.last = performance.now(); if (!L.init) { L.x = L.tx; L.y = L.ty; L.init = true; } wake(); };
-  zone.addEventListener('pointermove', go, { passive: true }); zone.addEventListener('pointerdown', go, { passive: true });
-  return (now, power) => {
-    const b = dots.box, idle = now - L.last > 2600;
-    if (idle) { const [x, y] = path(now / 1000, b.clientWidth, b.clientHeight); L.tx = x; L.ty = y; if (!L.init) { L.x = x; L.y = y; L.init = true; } }
-    const k = ease(idle ? 2.2 : 10); L.x += (L.tx - L.x) * k; L.y += (L.ty - L.y) * k; L.on += (power - L.on) * ease(5);
-    u.lens = [L.x, L.y]; u.lr = L.on < .01 ? 0 : size() * L.on;
+/* Проявка: цвет заливает фото целиком от точки касания и так же уходит обратно.
+   Мышкой навести, пальцем нажать; один раз фото проявляется само */
+const bloom = (dots, zone, o = {}) => {
+  const B = { v: 0, to: 0, x: 0, y: 0, own: false, t: 0 }, spot = o.spot || [.5, .4];
+  const far = () => { const w = dots.box.clientWidth, h = dots.box.clientHeight, x = Math.max(B.x, w - B.x), y = Math.max(B.y, h - B.y); return Math.hypot(x, y) + Math.min(w, h) * .31; };
+  const set = (on, e) => { if (!!B.to === on) return; const b = dots.box.getBoundingClientRect(); if (e) { B.x = e.clientX - b.left; B.y = e.clientY - b.top; } B.to = +on; wake(); };
+  const over = e => { const r = dots.rect(o.item || 0), b = dots.box.getBoundingClientRect(), d = DPR(), x = (e.clientX - b.left) * d - r[0], y = (e.clientY - b.top) * d - r[1]; return x > r[2] * (o.pad || 0) && x < r[2] * (1 - (o.pad || 0)) && y > 0 && y < r[3]; };
+  zone.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const on = over(e); if (on) B.own = true; if (B.own) set(on, e); }, { passive: true });
+  zone.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && B.own) set(false, e); });
+  zone.addEventListener('click', e => { if (matchMedia('(hover:hover)').matches || e.target.closest('a,button') || !over(e)) return; B.own = true; set(!B.to, e); });
+  return (now, on) => { // on: фото на месте, можно проявлять
+    if (!on) { B.t = 0; B.to = 0; }
+    else if (!B.own) { B.t ||= now; const t = (now - B.t) / 1000, a = o.after ?? .9, hold = o.hold ?? 3.2; if (!B.to && t > a && t < a + hold) { const r = dots.rect(o.item || 0), d = DPR(); B.x = (r[0] + r[2] * spot[0]) / d; B.y = (r[1] + r[3] * spot[1]) / d; B.to = 1; } else if (B.to && t > a + hold) B.to = 0; }
+    B.v = clamp(B.v + (B.to ? 1 : -1) * dt / (on ? 1.1 : .35));
+    dots.u.lens = [B.x, B.y]; dots.u.lr = B.v ? far() * (B.v * B.v * (3 - 2 * B.v)) : 0;
   };
 };
 
@@ -147,14 +152,14 @@ const lensOn = (dots, zone, size, path) => {
 const hero = $('#hero'), me = $('#hero-screen img');
 let last = [], first = [];
 const heroDots = new Dots($('#hero-screen'), { rev: calm ? 1 : 0, curt: calm ? innerWidth * .71 : -40, wob: 0, lev: [.03, .8] });
-const heroLens = lensOn(heroDots, hero, () => small.matches ? 84 : Math.min(innerWidth * .12, 210), (t, w, h) => { const r = heroDots.rect(0), d = DPR(); return [(r[0] + r[2] * (.33 + .16 * Math.sin(t * .55))) / d, (r[1] + r[3] * (.24 + .15 * Math.sin(t * .83 + 1))) / d]; });
+const heroBloom = bloom(heroDots, hero, { spot: [.33, .22], pad: .12, after: 2.1 }), heroStage = $('.stage'), heroBtn = $('.hero-btn');
 let hp = 0, t0 = 0, heroOn = true, lastHp = 0, sway = 0;
 const heroRest = () => innerWidth * (small.matches ? .64 : .71);
 seen(hero, on => { heroOn = on; if (on) wake(); });
 heroDots.busy = !calm;
 steps.push(now => {
   if (!heroOn || !heroDots.ok) return false;
-  const W = innerWidth, run = hero.offsetHeight - innerHeight, goal = calm ? 0 : clamp(scrollY / Math.max(run, 1)), u = heroDots.u;
+  const W = innerWidth, run = (hero.offsetHeight - heroStage.offsetHeight) * .95, goal = calm ? 0 : clamp(scrollY / Math.max(run, 1)), u = heroDots.u;
   hp += (goal - hp) * ease(small.matches ? 22 : 8.5); if (Math.abs(goal - hp) < .0004) hp = goal;
   const v = hp - lastHp; lastHp = hp; sway += (Math.min(Math.abs(v) / dt * 15, 26) - sway) * ease(6);
   if (!t0 && heroDots.shown) t0 = now;
@@ -165,8 +170,8 @@ steps.push(now => {
   u.tm = calm ? 0 : now / 1000; u.rev = calm ? 1 : part(T, .35, 1.7);
   const z = part(hp, .42, .96), base = small.matches ? 4.4 : clamp(W / 250, 5, 8);
   u.cell = base * Math.pow(small.matches ? 26 : 34, z * z); u.dark = soft(part(hp, .74, .97));
-  if (!calm) heroLens(now, hp < .3 && T > 1.6 ? 1 : 0);
-  if (!calm) (small.matches ? first.concat(last) : last).forEach((s, i) => { const q = soft(part(hp, .5 + i * .022, .76 + i * .022)); s.style.fontWeight = Math.round(900 - 800 * q); s.style.transform = q ? `translateY(${(-q * q * 26).toFixed(2)}%)` : ''; s.style.opacity = 1 - part(hp, .76 + i * .02, .84 + i * .02); });
+  if (!calm) heroBloom(now, hp < .36 && T > .2); heroBtn.classList.toggle('off', hp > .6);
+  if (!calm) (small.matches ? first.concat(last) : last).forEach((s, i, l) => { const o = i / l.length * .13, q = soft(part(hp, .5 + o, .76 + o)); s.style.fontWeight = Math.round(900 - 800 * q); s.style.transform = q ? `translateY(${(-q * q * 26).toFixed(2)}%)` : ''; s.style.opacity = 1 - part(hp, .74 + o, .82 + o); });
   heroDots.dirty = true; return true;
 });
 
@@ -213,29 +218,23 @@ function morph(d, ms, done) { const t = performance.now(), f = now => { const k 
 /* ---------- Довод: лупа по договору ---------- */
 {
   const paper = $('#paper'), sheet = $('#sheet'), stamp = $('#stamp'), x = sheet.cloneNode(true), rim = document.createElement('span'), found = new Set();
-  x.removeAttribute('id'); x.classList.add('xray'); x.setAttribute('aria-hidden', 'true'); rim.className = 'rim'; rim.setAttribute('aria-hidden', 'true'); sheet.after(x, rim);
+  x.removeAttribute('id'); x.classList.add('xray'); x.setAttribute('aria-hidden', 'true'); rim.className = 'rim'; rim.setAttribute('aria-hidden', 'true'); sheet.after(rim, x);
   const src = $$('[data-en]', sheet), dst = $$('[data-en]', x); const same = () => src.forEach((s, i) => dst[i].textContent = s.textContent); onLang.push(same);
-  const marks = $$('mark', sheet), R = () => small.matches ? 62 : 92; let cx = 0, cy = 0, tx = 0, ty = 0, r = 0, auto = !calm, live = false, t0 = 0, last = -1e5;
+  const marks = $$('mark', sheet), R = () => small.matches ? 38 : 46; let cy = 0, r = 0, my = null, live = false, t0 = 0;
   const hit = f => { if (found.has(f)) return; found.add(f); $$(`[data-find=${f}]`).forEach(e => e.classList.add('on')); if (found.size === 3) setTimeout(() => stamp.classList.add('on'), calm ? 0 : 450); };
   if (calm) { ['a', 'b', 'c'].forEach(hit); rim.hidden = true; }
-  const to = e => { const b = paper.getBoundingClientRect(); tx = e.clientX - b.left; ty = e.clientY - b.top; auto = false; last = performance.now(); wake(); };
-  paper.addEventListener('pointermove', to, { passive: true }); paper.addEventListener('pointerdown', to, { passive: true });
-  paper.addEventListener('pointerleave', () => { last = performance.now() - 1500; });
+  paper.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') my = e.clientY; }, { passive: true }); paper.addEventListener('pointerleave', () => { my = null; t0 = 0; });
   if (!calm) {
-    seen(paper, on => { live = on; wake(); }, { threshold: .3 });
-    steps.push(now => {
+    seen(paper, on => { live = on; wake(); });
+    steps.push(now => { // мышкой полосу можно вести, на телефоне она едет вместе с прокруткой, иначе читает сама
       if (!live) { t0 = 0; return false; }
-      const w = paper.clientWidth, h = paper.clientHeight; if (!t0) { t0 = now; if (!cx) { cx = tx = w * .5; cy = ty = h * .1; } }
-      if (!auto && now - last > 4000) { auto = true; t0 = now - 600; }
-      if (auto) { // читает строку за строкой, задерживаясь на находках
-        const t = (now - t0) / 1000 - .5, k = ((t / 2.1) % 4 + 4) % 4, i = Math.floor(k), f = k - i;
-        if (t > 0 && i < 3) { const b = paper.getBoundingClientRect(), m = marks[i].getBoundingClientRect(), g = part(f, .22, .92); tx = m.left - b.left + m.width * (.12 + .76 * g); ty = m.top - b.top + m.height * (.3 + .4 * g); }
-        else if (t > 0) { tx = w * (.5 + .3 * Math.cos(t * 2)); ty = h * .16; }
-      }
-      const kk = ease(auto ? 6 : 21); cx += (tx - cx) * kk; cy += (ty - cy) * kk; r += (R() - r) * ease(6);
-      paper.style.setProperty('--x', cx.toFixed(1) + 'px'); paper.style.setProperty('--y', cy.toFixed(1) + 'px'); paper.style.setProperty('--r', r.toFixed(1) + 'px');
-      const b = paper.getBoundingClientRect();
-      marks.forEach(m => { if (found.has(m.dataset.find)) return; const q = m.getBoundingClientRect(), dx = cx + b.left - clamp(cx + b.left, q.left + q.width * .3, q.right - q.width * .3), dy = cy + b.top - (q.top + q.bottom) / 2; if (Math.hypot(dx, dy) < r * .5) hit(m.dataset.find); });
+      const b = paper.getBoundingClientRect(), h = b.height, old = cy; let to, size = R();
+      if (my !== null) to = my - b.top;
+      else if (small.matches) { const p = part(b.top, innerHeight * .72, innerHeight * .5 - h * .82); to = h * p; if (p > .97 || !p) size = 0; }
+      else { if (b.top > innerHeight * .55) return false; t0 ||= now; to = h * (.5 - .5 * Math.cos((now - t0) / 1000 * .95)); }
+      to = clamp(to, R(), h - R()); cy += (to - cy) * ease(my !== null ? 16 : 9); r += (size - r) * ease(6);
+      paper.style.setProperty('--y', cy.toFixed(1) + 'px'); paper.style.setProperty('--r', r.toFixed(1) + 'px');
+      marks.forEach(m => { if (found.has(m.dataset.find)) return; const q = m.getBoundingClientRect(), y = (q.top + q.bottom) / 2 - b.top; if (y > Math.min(old, cy) - r * .5 && y < Math.max(old, cy) + r * .5) hit(m.dataset.find); });
       return true;
     });
   }
@@ -275,8 +274,8 @@ function morph(d, ms, done) { const t = performance.now(), f = now => { const k 
 /* ---------- Победы: каждая строка набрана во всю ширину, как в старых афишах ---------- */
 const squad = new Dots($('#team-screen'), { cell: 7, ink: INK, paper: NONE, lev: [.02, .62], fe: [.12, .22, 0, 0] });
 if (squad.ok && !calm) {
-  const L = lensOn(squad, $('#squad'), () => small.matches ? 70 : 150, (t, w, h) => [w * (.5 + .34 * Math.sin(t * .5)), h * (.42 + .1 * Math.sin(t * .9))]);
-  squad.busy = true; steps.push(now => { if (!squad.live) return false; L(now, 1); squad.dirty = true; return true; });
+  const L = bloom(squad, $('#squad'), { spot: [.42, .4], after: .5 });
+  squad.busy = true; steps.push(now => { if (!squad.live) return false; const r = squad.box.getBoundingClientRect(); L(now, r.top < innerHeight * .4 && r.bottom > innerHeight * .15); squad.dirty = true; return true; });
 }
 const fits = $$('.fit'), names = $$('.poster b');
 const fit = () => {
@@ -294,7 +293,7 @@ if (!calm) {
 }
 
 /* ---------- История: четыре картинки, точки одной перерастают в другую ---------- */
-const path = $('#path'), beats = $$('#beats li'), pips = $$('#pips i'), ps = $('#path-screen');
+const path = $('.path'), beats = $$('#beats li'), pips = $$('#pips i'), ps = $('#path-screen');
 const drawn = fn => { const c = document.createElement('canvas'); c.className = 'drawn'; c.width = 640; c.height = 480; const x = c.getContext('2d'); c.draw = t => { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, 640, 480); x.fillStyle = x.strokeStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 0; fn(x, t); }; return c; };
 const wave = drawn((x, t) => { // голос
   const off = small.matches ? 0 : 60; for (let i = 0; i < 21; i++) { const k = (i - 10) / 10, a = Math.abs(Math.sin(t * 2.6 + i * .9) * .55 + Math.sin(t * 4.1 - i * 1.7) * .45), h = 14 + 210 * (1 - k * k) * (.18 + .82 * a), X = 320 + off + k * (small.matches ? 150 : 215); const g = x.createLinearGradient(0, 230 - h, 0, 230 + h); g.addColorStop(0, '#444'); g.addColorStop(.5, '#fff'); g.addColorStop(1, '#444'); x.fillStyle = g; x.beginPath(); x.roundRect(X - 7, 215 - h / 2, 14, h, 7); x.fill(); } });
@@ -310,29 +309,18 @@ const turn = i => {
   story.b = shotOf(i); if (was < 0) { story.a = story.b; story.dirty = true; } else { if (story.u.mx > .5) story.a = shotOf(was); morph(story, 900); }
 };
 if (!calm) {
-  const L = lensOn(story, $('.path-stage'), () => beat === 3 ? (small.matches ? 90 : 190) : 1.2, (t, w, h) => { const r = story.rect(1), d = DPR(); return [(r[0] + r[2] * (.49 + .03 * Math.sin(t * .8))) / d, (r[1] + r[3] * (.45 + .05 * Math.sin(t * 1.1))) / d]; });
-  let tail = 0; const lead = () => { tail = parseFloat(getComputedStyle(path).paddingBottom); }; lead(); addEventListener('resize', lead);
+  const L = bloom(story, $('.path-stage'), { item: 1, spot: [.49, .45], after: .35, hold: 1e4 });
+  const stage = $('.path-stage');
   story.busy = true;
-  steps.push(now => { const r = path.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false; turn(clamp(Math.floor(-r.top / (r.height - tail - innerHeight) * 4), 0, 3)); if (small.matches) story.u.cell = 5; else story.u.cell = 8; L(now, beat === 3 && story.a === 1 ? 1 : 0); story.dirty = true; return true; });
+  steps.push(now => { const r = path.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false; turn(clamp(Math.floor(-r.top / (r.height - stage.offsetHeight) * 4.15), 0, 3)); if (small.matches) story.u.cell = 5; else story.u.cell = 8; L(now, beat === 3 && story.a === 1); story.dirty = true; return true; });
 }
 
 /* ---------- Конец: стою, смотрю на часы, жду ---------- */
 const endDots = new Dots($('#end-screen'), { lev: [.1, .92], rev: calm ? 1 : 0 });
-if (endDots.ok && !calm) { let s = 0; endDots.busy = true; const L = lensOn(endDots, $('#contact'), () => small.matches ? 84 : 150, (t, w, h) => { const r = endDots.rect(0), d = DPR(); return [(r[0] + r[2] * (.55 + .16 * Math.sin(t * .6))) / d, (r[1] + r[3] * (.24 + .13 * Math.sin(t * .9))) / d]; }); steps.push(now => { if (!endDots.live) return false; const r = $('#contact').getBoundingClientRect(); if (!s && r.top < innerHeight * .55) s = now; endDots.u.rev = s ? part(now - s, 0, 1300) : 0; endDots.u.cell = small.matches ? 4.4 : clamp(innerWidth / 250, 5, 8); L(now, s && now - s > 1400 ? 1 : 0); endDots.dirty = true; return true; }); }
+if (endDots.ok && !calm) { let s = 0; endDots.busy = true; const L = bloom(endDots, $('#contact'), { spot: [.5, .2], pad: .1, after: 1.5 }); steps.push(now => { if (!endDots.live) return false; const r = $('#contact').getBoundingClientRect(); if (!s && r.top < innerHeight * .55) s = now; endDots.u.rev = s ? part(now - s, 0, 1300) : 0; endDots.u.cell = small.matches ? 4.4 : clamp(innerWidth / 250, 5, 8); L(now, !!s && r.top < innerHeight * .6); endDots.dirty = true; return true; }); }
 
-/* ---------- Переходы между экранами: точки следующего цвета растут и заливают край ---------- */
-const COLOR = { paper: '#ffffff', ink: '#0a0a0a', red: '#eb1c2d' };
-$$('.edge').forEach(cv => {
-  const c = cv.getContext('2d'), col = COLOR[cv.dataset.to]; let live = false, was = -1;
-  const paint = force => {
-    const d = DPR(), w = cv.clientWidth, h = cv.clientHeight, W = Math.round(w * d), H = Math.round(h * d), p = calm ? .5 : part(cv.getBoundingClientRect().bottom, innerHeight * 1.25, innerHeight * .35);
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; force = true; } if (!force && Math.abs(p - was) < .002) return; was = p;
-    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.fillStyle = col; const s = small.matches ? 22 : Math.max(26, w / 48), rows = Math.ceil(h / s * 2) + 1; c.beginPath();
-    for (let j = 0; j <= rows; j++) { const y = h - j * s / 2, k = clamp(1 - (h - y) / h * (1.75 - p * .75) + (p - .5) * .5), r = s * .72 * Math.pow(k, .9); if (r < .6) continue; for (let x = j % 2 ? 0 : s / 2; x <= w + s; x += s) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); } }
-    c.fill();
-  };
-  seen(cv, on => { live = on; if (on) paint(true); }); steps.push(() => { if (live) paint(); return false; }); addEventListener('resize', () => live && paint(true));
-});
+/* ---------- Высота экранов: нужна, чтобы прошлый экран встал ровно, когда следующий начинает его закрывать ---------- */
+{ const ro = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty('--h', e.target.offsetHeight + 'px'))); $$('.pin>section').forEach(el => ro.observe(el)); }
 
 /* ---------- Быстрое меню: появляется после первого экрана и уходит у контактов ---------- */
 {
