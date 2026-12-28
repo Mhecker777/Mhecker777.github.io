@@ -23,8 +23,8 @@
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="preload" href="fonts/noto-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/onest-cyr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=62e94b4c">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/style.css?v=fbb6313b">
+<script>document.documentElement.classList.add('js');if(matchMedia('(max-width:600px),(max-aspect-ratio:1/1),(max-height:480px)').matches)document.documentElement.classList.add('flat')</script>
 </head>
 <body>
 <a class="skip" href="#projects" data-en="Skip to projects">К проектам</a>
@@ -39,7 +39,7 @@
   <div class="stage">
     <h1 aria-label="Марк Воронов" data-en-aria="Mark Voronov"><span class="big first" data-split="МАРК" data-split-en="MARK" aria-hidden="true">МАРК</span><span class="big last" data-split="ВОРОНОВ" data-split-en="VORONOV" aria-hidden="true">ВОРОНОВ</span></h1>
     <div class="screen" id="hero-screen"><picture><source media="(max-width:860px)" srcset="img/m/talk.webp?v=5"><img class="me" src="img/talk.webp?v=5" width="1000" height="1412" fetchpriority="high" alt="Марк отвечает на вопрос: в одной руке микрофон, в другой ноутбук" data-en-alt="Mark answering a question with a microphone in one hand and a laptop in the other"></picture></div>
-    <p class="lead" data-en="AI agents and computer vision. First year at MEPhI.">ИИ-агенты и компьютерное зрение. Первый курс МИФИ.</p>
+    <p class="lead" data-en="I build apps with AI agents and computer vision. First year at MEPhI.">Собираю приложения с ИИ‑агентами и компьютерным зрением. Первый курс МИФИ.</p>
     <header class="menu">
       <nav aria-label="Разделы" data-en-aria="Sections"><a href="#projects" data-en="Projects">Проекты</a><a href="#wins" data-en="Wins">Победы</a><a href="#path" data-en="About">Обо мне</a><a href="https://t.me/hecker27" data-en="Message me">Написать</a></nav>
       <button class="lang" type="button" lang="en">English</button>
@@ -52,7 +52,7 @@
   <div class="fruit-in" id="fruitlens">
     <h2 class="big">FruitLens</h2>
     <div class="photo" id="photo">
-      <div class="screen" id="fruit-screen"><img src="img/fruit-trick.jpg" width="1200" height="900" loading="lazy" decoding="async" alt="Три яблока и помидор на подоконнике" data-en-alt="Three apples and a tomato on a windowsill"></div>
+      <div class="screen" id="fruit-screen"><picture><source media="(max-width:600px)" srcset="img/m/fruit-trick.webp"><img src="img/fruit-trick.jpg" width="1200" height="900" loading="lazy" decoding="async" alt="Три яблока и помидор на подоконнике" data-en-alt="Three apples and a tomato on a windowsill"></picture></div>
       <div class="boxes" id="boxes" aria-hidden="true"></div>
       <span class="bar" aria-hidden="true"></span>
       <input type="range" id="sweep" min="0" max="100" value="100" aria-label="Сканер: слева от него видно, что нашла модель" data-en-aria="Scanner: everything the model found shows to the left of it">
@@ -61,8 +61,10 @@
       <p class="count" aria-live="polite"><b id="num">3</b> <span id="unit">яблока</span></p>
       <p class="note" id="note">Третий слева помидор. Модель его не тронула.</p>
       <div class="picks" id="picks" role="group" aria-label="Выбрать фото" data-en-aria="Choose a photo"><button type="button" data-shot="trick" aria-pressed="true" data-en="A trick">С подвохом</button><button type="button" data-shot="dark" aria-pressed="false" data-en="In the dark">В темноте</button><button type="button" data-shot="light" aria-pressed="false" data-en="In the light">При свете</button></div>
-      <p data-en="Finds fruit in a photo, counts it and estimates weight and calories. Works offline.">Находит фрукты на фото, считает их, прикидывает вес и калории. Работает без интернета.</p>
-      <p data-en="There were two of us. I did the data, training, backend and interface, and we won a second-degree prize at AtomAI Hack.">Делали вдвоём: на мне данные, обучение, бэкенд и интерфейс. На AtomAI Hack стали призёрами II степени.</p>
+      <p class="medal" data-en="Second-degree prize, AtomAI Hack 2026">Призёр II степени, AtomAI Hack 2026</p>
+      <p class="about" data-en="Finds fruit in a photo, counts it and estimates weight and calories. Works offline.">Находит фрукты на фото, считает их, прикидывает вес и калории. Работает без интернета.</p>
+      <p class="about" data-en="There were two of us. I did the data, training, backend and interface.">Делали вдвоём: на мне данные, обучение, бэкенд и интерфейс.</p>
+      <p class="stack">Python, YOLO, PyTorch, FastAPI</p>
       <a class="btn" href="https://github.com/Mhecker777/FruitLens" data-en="Code on GitHub">Код на GitHub</a>
     </div>
   </div>
@@ -73,9 +75,10 @@
     <div class="said">
       <h2 class="big" data-en="Dovod">Довод</h2>
       <p data-en="Helps you run court cases: sorts the documents, watches the deadlines, and finds risky terms and hidden text in contracts.">Помогает вести судебные дела: раскладывает документы, следит за сроками, а в договорах находит опасные условия и скрытый текст.</p>
-      <p class="do" id="do" data-en="The red strip reads the contract and finds the traps.">Красная полоса читает договор и находит подвох.</p>
+      <p class="stack">TypeScript, React, Fastify, PostgreSQL</p>
+      <p class="do" id="do" data-en="The red strip reads the contract and finds the traps.">Красная полоса читает договор и находит подвох.</p>
       <ol class="finds" id="finds" aria-live="polite">
-        <li data-find="a"><b data-en="They keep the advance">Аванс не вернут</b><span data-en="A consumer can cancel at any time and pay only for the work already done.">Потребитель может отказаться когда угодно и заплатить только за то, что уже сделано.</span></li>
+        <li data-find="a"><b data-en="They keep the advance">Аванс не вернут</b><span data-en="A consumer can cancel at any time and pay only for the work already done.">Потребитель может отказаться когда угодно и заплатить только за то, что уже сделано.</span></li>
         <li data-find="b"><b data-en="The price can go up">Цену поднимут без спроса</b><span data-en="The contractor can't raise a fixed price on their own.">Твёрдую цену подрядчик не может поднять сам.</span></li>
         <li data-find="c"><b data-en="Hidden text">Скрытый текст</b><span data-en="White on white: disputes only in the contractor's court. A consumer picks the court themselves.">Белым по белому: спорить только в суде подрядчика. Потребитель выбирает суд сам.</span></li>
       </ol>
@@ -94,50 +97,62 @@
         </div>
         <span class="stamp" id="stamp" data-en="High risk">Высокий риск</span>
       </div>
-      <p class="fine" data-en="A made-up contract, for the demo.">Договор придуман для примера.</p>
+      <p class="fine" data-en="A made-up contract, for the demo.">Договор придуман для примера.</p>
     </div>
   </div>
 </section>
 
 <div class="pin" id="more"><section class="wall">
   <div class="wrap">
-    <h2 data-en="Four more on the wall">Ещё четыре на стене</h2>
+    <h2 data-en="Four more projects">Ещё четыре проекта</h2>
     <div class="posters" id="posters">
-      <button class="poster p-ready" type="button" data-open="getready"><span class="art" aria-hidden="true"><svg viewBox="0 0 300 300"><g class="quote"><path d="M150 30c70 0 116 44 116 108 0 86-62 140-150 150 30-22 44-42 46-62-76 4-128-34-128-96C34 72 82 30 150 30Z"/><g class="eyes"><circle cx="112" cy="124" r="25"/><circle cx="188" cy="124" r="25"/><circle class="pupil" cx="112" cy="124" r="11"/><circle class="pupil" cx="188" cy="124" r="11"/></g><path class="smile" d="M118 176q32 26 64 0"/></g></svg></span><b>Get Ready</b><span data-en="English with AI agents">Английский с ИИ-агентами</span></button>
-      <button class="poster p-post" type="button" data-open="postenergy"><span class="art" aria-hidden="true"><canvas id="grid"></canvas></span><b>PostEnergy</b><span data-en="Where post offices waste power">Где почта тратит лишний свет</span></button>
-      <button class="poster p-star" type="button" data-open="starmap"><span class="art" aria-hidden="true"><svg id="stars" viewBox="0 0 300 300"></svg></span><b data-en="Planner">Планировщик</b><span data-en="A quarter for six teams">Квартал на шесть команд</span></button>
-      <button class="poster p-run" type="button" data-open="olimpia"><span class="art" aria-hidden="true"><img src="img/runner.webp" width="760" height="751" loading="lazy" decoding="async" alt=""></span><b data-en="Olimpia">Олимпия</b><span data-en="A fitness test skill for Alice">Навык Алисы для сдачи ГТО</span></button>
+      <button class="poster p-ready" type="button" data-open="getready"><span class="art" aria-hidden="true"><svg viewBox="0 0 300 300"><g class="quote"><path d="M150 30c70 0 116 44 116 108 0 86-62 140-150 150 30-22 44-42 46-62-76 4-128-34-128-96C34 72 82 30 150 30Z"/><g class="eyes"><circle cx="112" cy="124" r="25"/><circle cx="188" cy="124" r="25"/><circle class="pupil" cx="112" cy="124" r="11"/><circle class="pupil" cx="188" cy="124" r="11"/></g><path class="smile" d="M118 176q32 26 64 0"/></g></svg></span><b>Get Ready</b><span data-en="English with AI agents">Английский с ИИ‑агентами</span><span class="more" data-en="Details">Подробнее</span></button>
+      <button class="poster p-post" type="button" data-open="postenergy"><span class="art" aria-hidden="true"><canvas id="grid"></canvas></span><b>PostEnergy</b><span data-en="Where post offices waste power">Где почта тратит лишний свет</span><span class="more" data-en="Details">Подробнее</span></button>
+      <button class="poster p-star" type="button" data-open="starmap"><span class="art" aria-hidden="true"><svg id="stars" viewBox="0 0 300 300"></svg></span><b data-en="Planner">Планировщик</b><span data-en="A quarter for six teams">Квартал на шесть команд</span><span class="more" data-en="Details">Подробнее</span></button>
+      <button class="poster p-run" type="button" data-open="olimpia"><span class="art" aria-hidden="true"><img src="img/runner.webp" width="760" height="751" loading="lazy" decoding="async" alt=""></span><b data-en="Olimpia">Олимпия</b><span data-en="A fitness test skill for Alice">Навык Алисы для сдачи ГТО</span><span class="more" data-en="Details">Подробнее</span></button>
     </div>
   </div>
 </section></div>
 
+<section class="skills" id="skills">
+  <div class="wrap">
+    <h2 data-en="What I can take on">Что могу взять на себя</h2>
+    <ul>
+      <li><h3 data-en="Agents and language models">Агенты и языковые модели</h3><p data-en="Get Ready has five agents, and all of them reach the models through a layer I wrote. It also reads text from pictures: it got every word right on 20 test images.">В Get Ready пять агентов, и все они обращаются к моделям через слой, который написал я. Он читает и текст с картинок: на 20 тестовых не ошибся ни в одном слове.</p></li>
+      <li><h3 data-en="Computer vision">Компьютерное зрение</h3><p data-en="For FruitLens we shot and labelled 526 photos and trained a detector. On our validation photos it scores 0.93 mAP50.">Для FruitLens мы сняли и разметили 526 фото и обучили детектор. На проверочных фото у него mAP50 0,93.</p></li>
+      <li><h3 data-en="Backend and launch">Бэкенд и запуск</h3><p data-en="FastAPI, PostgreSQL, SQLite, Docker. PostEnergy starts with a single command, database and demo data included.">FastAPI, PostgreSQL, SQLite, Docker. PostEnergy поднимается одной командой вместе с базой и демо-данными.</p></li>
+    </ul>
+  </div>
+</section>
+
 <div class="pin" id="wins"><section class="wins">
   <div class="squad" id="squad"><div class="screen" id="team-screen"><picture><source media="(max-width:860px)" srcset="img/m/team.webp"><img src="img/team.jpg" width="2000" height="1334" loading="lazy" decoding="async" alt="Команда на фоне стенда Национальной технологической олимпиады" data-en-alt="The team in front of the National Technology Olympiad banner"></picture></div></div>
-  <h2 class="sr" data-en="Wins">Победы</h2>
+  <h2 class="sr title" data-en="Wins">Победы</h2>
   <ul class="bill" id="bill">
-    <li><b class="fit" data-en="WINNER">ПОБЕДИТЕЛЬ</b><span data-en="National Technology Olympiad 2026, Nuclear Technologies, individually and with the team">НТО 2026, «Ядерные технологии», лично и с командой</span></li>
-    <li><b class="fit" data-en="BEST SPEAKER">ЛУЧШИЙ ДОКЛАДЧИК</b><span data-en="All-Russian Young Physicists' Tournament 2025, plus a first-degree diploma with the team">Всероссийский турнир юных физиков 2025, и диплом I степени с командой</span></li>
-    <li><b class="fit" data-en="BEST OPPONENT">ЛУЧШИЙ ОППОНЕНТ</b><span data-en="The same tournament a year later, plus a prize in the individual olympiad">Тот же турнир через год, и призёр личной олимпиады</span></li>
-    <li><b class="fit" data-en="SECOND DEGREE">ВТОРАЯ СТЕПЕНЬ</b><span data-en="AtomAI Hack at MEPhI, 2026, with FruitLens">AtomAI Hack в МИФИ, 2026, с проектом FruitLens</span></li>
-    <li><b class="fit" data-en="SECOND PLACE">ВТОРОЕ МЕСТО</b><span data-en="Yandex hackathon of skills for Alice, 2023">Хакатон навыков Алисы от Яндекса, 2023</span></li>
+    <li><b class="fit" data-en="Winner">Победитель</b><span data-en="National Technology Olympiad 2026, Nuclear Technologies, individually and with the team">НТО 2026, «Ядерные технологии», лично и с командой</span></li>
+    <li><b class="fit" data-en="Best speaker">Лучший докладчик</b><span data-en="All-Russian Young Physicists' Tournament 2025, plus a first-degree diploma with the team">Всероссийский турнир юных физиков 2025, и диплом I степени с командой</span></li>
+    <li><b class="fit" data-en="Best opponent">Лучший оппонент</b><span data-en="The same tournament in 2026, plus a prize in the individual olympiad">Тот же турнир в 2026, и призёр личной олимпиады</span></li>
+    <li><b class="fit" data-en="Second degree">Вторая степень</b><span data-en="AtomAI Hack at MEPhI, 2026, with FruitLens">AtomAI Hack в МИФИ, 2026, с проектом FruitLens</span></li>
+    <li><b class="fit" data-en="Second place">Второе место</b><span data-en="Yandex hackathon of skills for Alice, 2023">Хакатон навыков Алисы от Яндекса, 2023</span></li>
   </ul>
   <dl class="rest">
-    <div><dt data-en="Khod Mysli, MEPhI">«Ход мысли», МИФИ</dt><dd data-en="First place">Первое место</dd></div>
-    <div><dt data-en="Rosatom olympiad">Олимпиада «Росатом»</dt><dd data-en="Prize winner">Призёр</dd></div>
-    <div><dt data-en="Engineering olympiad">Инженерная олимпиада</dt><dd data-en="Prize winner">Призёр</dd></div>
-    <div><dt data-en="Nauchny Start, NSU">«Научный старт», НГУ</dt><dd data-en="Second-degree diploma">Диплом II степени</dd></div>
-    <div><dt data-en="Siberian Physicists' Tournament">Сибирский турнир физиков</dt><dd data-en="Prize winner">Призёр</dd></div>
+    <div><dt data-en="Khod Mysli, MEPhI">«Ход мысли», МИФИ</dt><dd data-en="First place, 2025">Первое место, 2025</dd></div>
+    <div><dt data-en="Rosatom olympiad">Олимпиада «Росатом»</dt><dd data-en="Prize winner, 2026">Призёр, 2026</dd></div>
+    <div><dt data-en="Engineering olympiad">Инженерная олимпиада</dt><dd data-en="Prize winner, 2026">Призёр, 2026</dd></div>
+    <div><dt data-en="Nauchny Start, NSU">«Научный старт», НГУ</dt><dd data-en="Second-degree diploma, 2026">Диплом II степени, 2026</dd></div>
+    <div><dt data-en="Siberian Physicists' Tournament">Сибирский турнир физиков</dt><dd data-en="Prize winner, 2025">Призёр, 2025</dd></div>
   </dl>
 </section></div>
 
 <div class="pin" id="path"><section class="path">
   <div class="path-stage">
     <div class="screen" id="path-screen" aria-hidden="true"><img class="wide" src="img/stage.webp?v=5" width="1300" height="975" loading="lazy" decoding="async" alt=""><img class="wide" src="img/photo-cat.jpg" width="1500" height="1000" loading="lazy" decoding="async" alt=""></div>
+    <h2 class="sr title" data-en="About me">Обо мне</h2>
     <ol class="beats" id="beats">
-      <li><h2 class="big" data-en="Physics">Физика</h2><p data-en="Three years at SESC NSU, a science school in Novosibirsk, and young physicists' tournaments. In this photo I'm the opponent.">Три года в СУНЦ НГУ, физматшколе в Новосибирске, и турниры юных физиков. На фото я оппонент.</p></li>
+      <li><img class="snap" src="img/m/stage.webp" width="1000" height="750" loading="lazy" decoding="async" alt="Марк с микрофоном и ноутбуком на турнире физиков" data-en-alt="Mark with a microphone and a laptop at a physics tournament"><h2 class="big" data-en="Physics">Физика</h2><p data-en="Three years at SESC NSU, a science school in Novosibirsk, and young physicists' tournaments. In this photo I'm the opponent.">Три года в СУНЦ НГУ, физматшколе в Новосибирске, и турниры юных физиков. На фото я оппонент.</p></li>
       <li><h2 class="big" data-en="Alice">Алиса</h2><p data-en="In 2023 I made a voice skill for a Yandex hackathon and took second place.">В 2023 сделал голосовой навык на хакатоне Яндекса и взял второе место.</p></li>
       <li><h2 class="big" data-en="MEPhI">МИФИ</h2><p data-en="I got a state-funded place in AI software engineering. Now I build agents and go to hackathons.">Поступил на бюджет, на программную инженерию ИИ. Теперь собираю агентов и езжу на хакатоны.</p></li>
-      <li><h2 class="big" data-en="Camera">Камера</h2><p data-en="When I'm not coding, I shoot photos and videos. I took this one too.">Когда не пишу код, снимаю фото и видео. Этот кадр тоже мой.</p></li>
+      <li><img class="snap" src="img/m/cat.webp" width="1100" height="733" loading="lazy" decoding="async" alt="Ягуар идёт по тропе" data-en-alt="A jaguar walking down a path"><h2 class="big" data-en="Camera">Камера</h2><p data-en="When I'm not coding, I shoot photos and videos. I took this one too.">Когда не пишу код, снимаю фото и видео. Этот кадр тоже мой.</p></li>
     </ol>
     <div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </div>
@@ -155,11 +170,11 @@
 
 <dialog id="more-box" aria-labelledby="box-title">
   <button class="shut" type="button" id="shut" aria-label="Закрыть" data-en-aria="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-  <article data-card="getready"><div class="shot"><img src="img/getready.jpg" width="1318" height="968" loading="lazy" decoding="async" alt="Экран Get Ready на сегодня: следующий шаг, занятие и карта освоенных тем" data-en-alt="Get Ready today screen: the next step, the lesson and a map of mastered topics"></div><div><h3>Get Ready</h3><p data-en="Helps you prepare for IELTS and Russian school exams: tests your level, builds a daily plan and changes it based on your mistakes. We are a team of five; I own the language model layer and the text agent.">Помогает готовиться к IELTS, ЕГЭ и ОГЭ: проверяет уровень, составляет план на каждый день и меняет его по ошибкам. Нас в команде пятеро, на мне работа с языковыми моделями и агент для текстов.</p><p class="stack">Python, FastAPI, React, SQLite</p></div></article>
+  <article data-card="getready"><div class="shot"><img src="img/getready.jpg" width="1318" height="968" loading="lazy" decoding="async" alt="Экран Get Ready на сегодня: следующий шаг, занятие и карта освоенных тем" data-en-alt="Get Ready today screen: the next step, the lesson and a map of mastered topics"></div><div><h3>Get Ready</h3><p data-en="Helps you prepare for IELTS and Russian school exams: tests your level, builds a daily plan and changes it based on your mistakes. We are a team of five; I own the language model layer and the text agent.">Помогает готовиться к IELTS, ЕГЭ и ОГЭ: проверяет уровень, составляет план на каждый день и меняет его по ошибкам. Нас в команде пятеро, на мне работа с языковыми моделями и агент для текстов.</p><p class="stack">Python, FastAPI, React, SQLite</p></div></article>
   <article data-card="postenergy"><div class="shot"><img src="img/postenergy.jpg" width="1300" height="938" loading="lazy" decoding="async" alt="Карта PostEnergy: у Главпочтамта в Москве перерасход электроэнергии 34%" data-en-alt="PostEnergy map: the Moscow main post office uses 34% too much power"></div><div><h3>PostEnergy</h3><p data-en="Shows on a map which post offices use too much power, heat, water or gas and how much they could save. You can ask an AI assistant about the network. Made for PostCode Challenge 2.0 by PochtaTech.">Показывает на карте, какие почтовые отделения тратят лишний свет, тепло, воду и газ и сколько можно сэкономить. По данным сети можно спросить ИИ-помощника. Сделан на PostCode Challenge 2.0 от Почтатеха.</p><p class="stack">FastAPI, PostgreSQL, React, Docker</p><a class="btn" href="https://github.com/Mhecker777/PostEnergy" data-en="Code on GitHub">Код на GitHub</a></div></article>
   <article data-card="starmap"><div class="shot"><img src="img/starmap.jpg" width="1400" height="983" loading="lazy" decoding="async" alt="План квартала: задачи шести команд разложены по спринтам" data-en-alt="Quarter plan: tasks of six teams laid out by sprint"></div><div><h3 data-en="Planner">Планировщик</h3><p data-en="Lays out the tasks of six teams across sprints, counting hours and dependencies, and finds people in other teams when hands are short. A star map marks skills only one person has. Made for PostCode Challenge by PochtaTech.">Раскладывает задачи шести команд по спринтам с учётом часов и зависимостей, а если рук не хватает, ищет людей в других командах. Звёздная карта отмечает навыки, которыми владеет только один человек. Сделан на PostCode Challenge от Почтатеха.</p><p class="stack">Python, Streamlit, Plotly, NetworkX</p><a class="btn" href="https://github.com/Mhecker777/planirovanie-komand-i-zvyozdnaya-karta_Postcode-hackaton" data-en="Code on GitHub">Код на GitHub</a></div></article>
-  <article data-card="olimpia"><div class="shot"><img src="img/olimpia.jpg" width="1240" height="850" loading="lazy" decoding="async" alt="Обложка навыка «Олимпия»: бегун из ярких брызг краски" data-en-alt="Olimpia cover: a runner made of bright paint splashes"></div><div><h3 data-en="Olimpia">Олимпия</h3><p data-en="A skill for Alice, Yandex's voice assistant. Lists the GTO fitness standards for your age, gives advice on each one and explains how to sign up. Works on phones and smart speakers.">Навык для Алисы. Называет нормативы ГТО для твоего возраста, даёт к ним советы и объясняет, как записаться. Работает в телефоне и на колонках.</p><p class="stack" data-en="Yandex Dialogs">Яндекс Диалоги</p><a class="btn" href="https://dialogs.yandex.ru/store/skills/c1db0464-sdaj-gto" data-en="Open in the Alice catalogue">Открыть в каталоге Алисы</a></div></article>
+  <article data-card="olimpia"><div class="shot"><img src="img/olimpia.jpg" width="1240" height="850" loading="lazy" decoding="async" alt="Обложка навыка «Олимпия»: бегун из ярких брызг краски" data-en-alt="Olimpia cover: a runner made of bright paint splashes"></div><div><h3 data-en="Olimpia">Олимпия</h3><p data-en="A skill for Alice, Yandex's voice assistant. Lists the GTO fitness standards for your age, gives advice on each one and explains how to sign up. Works on phones and smart speakers.">Навык для Алисы. Называет нормативы ГТО для твоего возраста, даёт к ним советы и объясняет, как записаться. Работает в телефоне и на колонках.</p><p class="stack" data-en="Yandex Dialogs">Яндекс Диалоги</p><a class="btn" href="https://dialogs.yandex.ru/store/skills/c1db0464-sdaj-gto" data-en="Open in the Alice catalogue">Открыть в каталоге Алисы</a></div></article>
 </dialog>
-<script src="js/main.js?v=51a3db9c"></script>
+<script src="js/main.js?v=71864dfb"></script>
 </body>
 </html>

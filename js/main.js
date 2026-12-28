@@ -3,6 +3,7 @@
 const root = document.documentElement, $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const small = matchMedia('(max-width:600px),(max-aspect-ratio:1/1)');
+let flat = root.classList.contains('flat'); // телефон: цветные фото без точек, экраны идут подряд
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), part = (v, a, b) => clamp((v - a) / (b - a)), soft = t => t * t * (3 - 2 * t);
 const DPR = () => Math.min(devicePixelRatio || 1, 2);
 const seen = (el, fn, o = {}) => { const io = new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting, io)), o); io.observe(el); };
@@ -71,7 +72,7 @@ class Dots {
   constructor(box, o = {}) {
     this.box = box; this.items = [...$$('img', box), ...$$('.drawn', box)]; this.tex = new Map();
     this.u = { cell: 6, inv: 0, mx: 0, lr: 0, lens: [-999, -999], rev: 1, dark: 0, curt: 1e5, wob: 0, tm: 0, lit: 1.08, lev: [.04, .86], ink: INK, paper: PAPER, fe: [0, 0, 0, 0], ...o };
-    this.a = 0; this.b = 0; this.live = false; this.dirty = true;
+    this.a = 0; this.b = 0; this.live = false; this.dirty = true; if (flat) return;
     const cv = this.cv = document.createElement('canvas'); cv.className = 'dots'; cv.setAttribute('aria-hidden', 'true');
     const gl = this.gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
     if (!gl) return;
@@ -158,7 +159,7 @@ const heroRest = () => innerWidth * (small.matches ? .64 : .71);
 seen(hero, on => { heroOn = on; if (on) wake(); });
 heroDots.busy = !calm;
 steps.push(now => {
-  if (!heroOn || !heroDots.ok) return false;
+  if (flat || !heroOn || !heroDots.ok) return false;
   const W = innerWidth, run = (hero.offsetHeight - heroStage.offsetHeight) * .95, goal = calm ? 0 : clamp(scrollY / Math.max(run, 1)), u = heroDots.u;
   hp += (goal - hp) * ease(small.matches ? 22 : 8.5); if (Math.abs(goal - hp) < .0004) hp = goal;
   const v = hp - lastHp; lastHp = hp; sway += (Math.min(Math.abs(v) / dt * 15, 26) - sway) * ease(6);
@@ -177,9 +178,9 @@ steps.push(now => {
 
 /* ---------- FruitLens: сканер едет по фото, рамки возвращают фруктам цвет ---------- */
 const FRUIT = {
-  trick: { boxes: [[12.4, 48.2, 19.8, 26.1], [34.1, 50.2, 18.1, 24.6], [72.0, 46.3, 24.1, 31.2]], ru: ['яблока', 'Третий слева помидор. Модель его не тронула.', 'Три яблока и помидор на подоконнике'], en: ['apples', 'The third one from the left is a tomato. The model left it alone.', 'Three apples and a tomato on a windowsill'] },
-  dark: { boxes: [[33.6, 5.3, 29.1, 30.0], [59.5, 2.1, 26.4, 29.7], [15.6, 25.7, 27.8, 33.1], [53.3, 18.7, 30.8, 41.0], [19.5, 29.5, 49.8, 68.4]], ru: ['яблок', 'Почти без света, и всё равно нашлись все пять.', 'Пять яблок почти в полной темноте'], en: ['apples', 'Almost no light, and it still found all five.', 'Five apples in near darkness'] },
-  light: { boxes: [[33.7, 1.5, 27.4, 37.2], [58.7, 1.4, 27.1, 35.5], [13.8, 22.4, 27.0, 31.6], [44.9, 26.4, 28.5, 39.2], [8.8, 44.0, 40.2, 54.4]], ru: ['яблок', 'Те же пять яблок при свете.', 'Пять яблок на старом стуле'], en: ['apples', 'The same five apples in good light.', 'Five apples on an old chair'] },
+  trick: { boxes: [[12.4, 48.2, 19.8, 26.1], [34.1, 50.2, 18.1, 24.6], [72.0, 46.3, 24.1, 31.2]], ru: ['Третий слева помидор. Модель его не тронула.', 'Три яблока и помидор на подоконнике'], en: ['The third one from the left is a tomato. The model left it alone.', 'Three apples and a tomato on a windowsill'] },
+  dark: { boxes: [[33.6, 5.3, 29.1, 30.0], [59.5, 2.1, 26.4, 29.7], [15.6, 25.7, 27.8, 33.1], [53.3, 18.7, 30.8, 41.0], [19.5, 29.5, 49.8, 68.4]], ru: ['Почти без света, и всё равно нашлись все пять.', 'Пять яблок почти в полной темноте'], en: ['Almost no light, and it still found all five.', 'Five apples in near darkness'] },
+  light: { boxes: [[33.7, 1.5, 27.4, 37.2], [58.7, 1.4, 27.1, 35.5], [13.8, 22.4, 27.0, 31.6], [44.9, 26.4, 28.5, 39.2], [8.8, 44.0, 40.2, 54.4]], ru: ['Те же пять яблок при свете.', 'Пять яблок на старом стуле'], en: ['The same five apples in good light.', 'Five apples on an old chair'] },
 };
 {
   const photo = $('#photo'), box = $('#fruit-screen'), sweep = $('#sweep'), boxes = $('#boxes'), num = $('#num');
@@ -191,9 +192,10 @@ const FRUIT = {
   const at = v => {
     x = v; photo.style.setProperty('--x', v); let n = 0;
     [...boxes.children].forEach((el, i) => { const [bx, , bw] = FRUIT[shot].boxes[i], on = v >= bx + bw * .5; el.classList.toggle('on', on); n += on; });
-    if (num.textContent !== '' + n) { num.textContent = n; if (!calm) num.animate([{ transform: 'translateY(-12%) scaleY(1.25)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+    if (num.textContent !== '' + n) { num.textContent = n; unit(); if (!calm) num.animate([{ transform: 'translateY(-12%) scaleY(1.25)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' }); }
   };
-  const say = () => { const f = FRUIT[shot][en ? 'en' : 'ru']; $('#unit').textContent = f[0]; $('#note').textContent = f[1]; imgs.trick.alt = f[2]; $$('span', boxes).forEach(s => s.textContent = en ? 'apple' : 'яблоко'); };
+  const unit = () => { const n = +num.textContent; $('#unit').textContent = en ? (n === 1 ? 'apple' : 'apples') : n === 1 ? 'яблоко' : n > 1 && n < 5 ? 'яблока' : 'яблок'; };
+  const say = () => { const f = FRUIT[shot][en ? 'en' : 'ru']; unit(); $('#note').textContent = f[0]; imgs.trick.alt = f[1]; $$('span', boxes).forEach(s => s.textContent = en ? 'apple' : 'яблоко'); };
   const build = () => {
     boxes.textContent = ''; const src = url(shot);
     FRUIT[shot].boxes.forEach(([l, t, w, h]) => { const d = document.createElement('div'); d.style.cssText = `left:${l}%;top:${t}%;width:${w}%;height:${h}%;background-image:url(${src});background-size:${1e4 / w}% ${1e4 / h}%;background-position:${l / (100 - w) * 100}% ${t / (100 - h) * 100}%`; d.append(document.createElement('span')); boxes.append(d); });
@@ -204,7 +206,7 @@ const FRUIT = {
   $('#picks').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const next = b.dataset.shot;
     $$('#picks button').forEach(o => o.setAttribute('aria-pressed', o === b));
-    dots.a = names.indexOf(shot); dots.b = names.indexOf(next); shot = next; plain(); build(); at(0); num.textContent = 0;
+    dots.a = names.indexOf(shot); dots.b = names.indexOf(next); shot = next; plain(); build(); at(0);
     if (calm || !dots.ok) { dots.a = dots.b; dots.dirty = true; wake(); return roll(); }
     dots.u.mx = 0; morph(dots, 700); setTimeout(roll, 420);
   });
@@ -258,7 +260,7 @@ function morph(d, ms, done) { const t = performance.now(), f = now => { const k 
   const paint = now => {
     const d = DPR(), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); const n = 8, s = w / n, m = Math.floor(h / s), t = now / 1000, cur = Math.floor(t / 2.4) % HOT.length, f = t / 2.4 % 1, up = Math.sin(Math.PI * clamp(f * 1.15)), [hx, hy] = [HOT[cur][0], HOT[cur][1] % m];
-    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const hot = i === hx && j === hy, far = Math.hypot(i - hx, j - hy), r = hot ? s * (.2 + .75 * up) : s * (.13 + .07 * Math.sin(i * 1.7 + j * 2.3 + t)) * (1 - .75 * up * clamp(1.7 - far)); c.fillStyle = hot ? '#eb1c2d' : '#fff'; c.beginPath(); c.arc((i + .5) * s, (j + .5) * s + (h - m * s) / 2, Math.max(r, .5), 0, 7); c.fill(); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const hot = i === hx && j === hy, far = Math.hypot(i - hx, j - hy), r = hot ? s * (.2 + .75 * up) : s * (.13 + .07 * Math.sin(i * 1.7 + j * 2.3 + t)) * (1 - .75 * up * clamp(1.7 - far)); c.fillStyle = hot ? '#e3182a' : '#fff'; c.beginPath(); c.arc((i + .5) * s, (j + .5) * s + (h - m * s) / 2, Math.max(r, .5), 0, 7); c.fill(); }
   };
   seen(cv, on => { live = on; if (on) { paint(performance.now()); wake(); } }); if (!calm) steps.push(now => { if (live) paint(now); return live; });
   new ResizeObserver(() => paint(calm ? 1200 : performance.now())).observe(cv);
@@ -296,10 +298,11 @@ function morph(d, ms, done) { const t = performance.now(), f = now => { const k 
 const squad = new Dots($('#team-screen'), { cell: 7, ink: INK, paper: NONE, lev: [.02, .62], fe: [.12, .22, 0, 0] });
 if (squad.ok && !calm) {
   const L = bloom(squad, $('#squad'), { spot: [.42, .4], after: .5 });
-  squad.busy = true; steps.push(now => { if (!squad.live) return false; const r = squad.box.getBoundingClientRect(); L(now, r.top < innerHeight * .4 && r.bottom > innerHeight * .15); squad.dirty = true; return true; });
+  squad.busy = true; steps.push(now => { if (flat || !squad.live) return false; const r = squad.box.getBoundingClientRect(); L(now, r.top < innerHeight * .4 && r.bottom > innerHeight * .15); squad.dirty = true; return true; });
 }
 const fits = $$('.fit'), names = $$('.poster b');
 const fit = () => {
+  if (flat) return fits.concat(names).forEach(b => b.removeAttribute('style'));
   const s = small.matches ? 1.5 : 1;
   fits.forEach(b => { const row = b.parentElement.clientWidth; b.style.transform = ''; b.style.fontSize = '100px'; const w = b.getBoundingClientRect().width; const fs = row / w * 100; b.style.fontSize = fs.toFixed(2) + 'px'; b.dataset.s = s; b.style.marginBottom = s > 1 ? (fs * .84 * (s - 1)).toFixed(1) + 'px' : ''; b.style.transform = s > 1 ? `scaleY(${s})` : ''; });
   names.forEach(b => { const p = b.parentElement, cs = getComputedStyle(p), row = p.clientWidth - parseFloat(cs.paddingLeft) * 2; b.style.fontSize = '100px'; b.style.fontSize = Math.min(row / b.offsetWidth * 100, row * .3).toFixed(2) + 'px'; });
@@ -307,7 +310,7 @@ const fit = () => {
 if (!calm) {
   const pos = fits.map(() => 1);
   steps.push(() => {
-    let go = false;
+    if (flat) return false; let go = false;
     fits.forEach((b, i) => { const r = b.parentElement.getBoundingClientRect(); if (r.top > innerHeight * 1.3 || r.bottom < -200) return; const g = 1 - part(r.top, innerHeight * 1.02, innerHeight * .62), goal = g * g, v = pos[i] += (goal - pos[i]) * ease(11); if (Math.abs(goal - v) > .001) go = true; const s = b.dataset.s > 1 ? ` scaleY(${b.dataset.s})` : ''; b.style.transform = v > .001 ? `translateX(${((i % 2 ? 1 : -1) * v * 70).toFixed(2)}vw)${s}` : s; });
     return go;
   });
@@ -333,12 +336,12 @@ if (!calm) {
   const L = bloom(story, $('.path-stage'), { item: 1, spot: [.49, .45], after: .35, hold: 1e4 });
   const stage = $('.path-stage');
   story.busy = true;
-  steps.push(now => { const r = path.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false; turn(clamp(Math.floor(-r.top / (r.height - stage.offsetHeight) * 4.15), 0, 3)); if (small.matches) story.u.cell = 5; else story.u.cell = 8; L(now, beat === 3 && story.a === 1); story.dirty = true; return true; });
+  steps.push(now => { if (flat) return false; const r = path.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false; turn(clamp(Math.floor(-r.top / (r.height - stage.offsetHeight) * 4.15), 0, 3)); if (small.matches) story.u.cell = 5; else story.u.cell = 8; L(now, beat === 3 && story.a === 1); story.dirty = true; return true; });
 }
 
 /* ---------- Конец: стою, смотрю на часы, жду ---------- */
 const endDots = new Dots($('#end-screen'), { lev: [.1, .92], rev: calm ? 1 : 0 });
-if (endDots.ok && !calm) { let s = 0; endDots.busy = true; const L = bloom(endDots, $('#contact'), { spot: [.5, .2], pad: .1, after: 1.5 }); steps.push(now => { if (!endDots.live) return false; const r = $('#contact').getBoundingClientRect(); if (!s && r.top < innerHeight * .55) s = now; endDots.u.rev = s ? part(now - s, 0, 1300) : 0; endDots.u.cell = small.matches ? 4.4 : clamp(innerWidth / 250, 5, 8); L(now, !!s && r.top < innerHeight * .6); endDots.dirty = true; return true; }); }
+if (endDots.ok && !calm) { let s = 0; endDots.busy = true; const L = bloom(endDots, $('#contact'), { spot: [.5, .2], pad: .1, after: 1.5 }); steps.push(now => { if (flat || !endDots.live) return false; const r = $('#contact').getBoundingClientRect(); if (!s && r.top < innerHeight * .55) s = now; endDots.u.rev = s ? part(now - s, 0, 1300) : 0; endDots.u.cell = small.matches ? 4.4 : clamp(innerWidth / 250, 5, 8); L(now, !!s && r.top < innerHeight * .6); endDots.dirty = true; return true; }); }
 
 /* ---------- Высота экранов: нужна, чтобы прошлый экран встал ровно, когда следующий начинает его закрывать ---------- */
 { const ro = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty('--h', e.target.offsetHeight + 'px'))); $$('.pin>section').forEach(el => ro.observe(el)); }
@@ -349,10 +352,16 @@ if (endDots.ok && !calm) { let s = 0; endDots.busy = true; const L = bloom(endDo
   steps.push(() => { const v = scrollY > hero.offsetHeight - innerHeight * .6 && end.getBoundingClientRect().top > innerHeight * .75; if (v !== up) { up = v; dock.classList.toggle('up', v); dock.inert = !v; } return false; });
 }
 /* Цвет полоски браузера на телефоне под цвет экрана */
-{ const tc = $('meta[name=theme-color]'), S = [['.hero', '#ffffff'], ['.fruit', '#0a0a0a'], ['.dovod', '#ffffff'], ['.wall', '#ffffff'], ['.wins', '#eb1c2d'], ['.path', '#0a0a0a'], ['.end', '#ffffff']].map(([s, c]) => [$(s), c]); let was = ''; steps.push(() => { let c = S[0][1]; for (const [el, k] of S) if (el.getBoundingClientRect().top < 60) c = k; if (c !== was) tc.content = was = c; return false; }); }
+{ const tc = $('meta[name=theme-color]'), S = ['.fruit', '.dovod', '.wall', '.skills', '.wins', '.path', '.end'].map(q => $(q)); let was = ''; steps.push(() => { let c = 'rgb(255, 255, 255)'; for (const el of S) if (el.getBoundingClientRect().top < 60) c = getComputedStyle(el).backgroundColor; if (c !== was) tc.content = was = c; return false; }); }
+/* Окно сузили или планшет повернули стоймя: переходим на телефонный вид, обратно он вернётся после перезагрузки */
+small.addEventListener('change', () => {
+  if (flat || !small.matches) return;
+  flat = true; root.classList.add('flat'); all.forEach(d => { d.ok = d.busy = false; d.box.classList.remove('on'); });
+  $$('.beats .big').forEach(b => { const w = b.getAttribute('aria-label'); if (w) b.textContent = w; }); fit(); wake();
+});
 
 /* ---------- Старт ---------- */
-const letters = () => { first = split($('.first')); last = split($('.last')); split($('.wait')); if (!calm) $$('.beats .big').forEach(split); fit(); wake(); };
+const letters = () => { first = split($('.first')); last = split($('.last')); split($('.wait')); if (!calm && !flat) $$('.beats .big').forEach(split); fit(); wake(); };
 onLang.push(letters);
 addEventListener('resize', fit);
 let want = 'ru'; try { want = localStorage.lang || 'ru'; } catch { }
