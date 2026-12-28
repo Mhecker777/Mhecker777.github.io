@@ -185,7 +185,7 @@ const FRUIT = {
 {
   const photo = $('#photo'), box = $('#fruit-screen'), sweep = $('#sweep'), boxes = $('#boxes'), num = $('#num');
   const imgs = { trick: $('img', box) };
-  const url = n => small.matches ? `img/m/fruit-${n}.webp` : `img/fruit-${n}.jpg`;
+  const url = n => small.matches ? `img/m/fruit-${n}.webp?v=2` : `img/fruit-${n}.webp`;
   for (const n of ['dark', 'light']) { const im = new Image(); im.decoding = 'async'; im.alt = ''; im.hidden = false; imgs[n] = im; im.dataset.lazy = url(n); im.loading = 'lazy'; box.append(im); im.src = url(n); }
   const names = Object.keys(FRUIT), dots = new Dots(box, { cell: 7, lev: [.02, .82] }); let shot = 'trick', ride = 0, x = 100;
   const plain = () => names.forEach(n => imgs[n].style.opacity = n === shot ? 1 : 0); plain();
@@ -265,10 +265,11 @@ function morph(d, ms, done) { const t = performance.now(), f = now => { const k 
   seen(cv, on => { live = on; if (on) { paint(performance.now()); wake(); } }); if (!calm) steps.push(now => { if (live) paint(now); return live; });
   new ResizeObserver(() => paint(calm ? 1200 : performance.now())).observe(cv);
 
-  // Карточка проекта выезжает снизу целиком. Картинки загружаются заранее, а страница под карточкой замирает, чтобы ничего не дёргалось
-  const box = $('#more-box'), shots = $$('.shot img', box); let moving = false; box.tabIndex = -1;
-  const load = im => im.ready ??= (im.loading = 'eager', im.decode().catch(() => { }).then(() => im.classList.add('in')));
-  seen(wall, (on, io) => { if (on) { io.disconnect(); shots.forEach(load); } }, { rootMargin: '150% 0px' });
+}
+
+/* ---------- Окна: карточка проекта и диплом выезжают снизу целиком, страница под ними замирает, чтобы ничего не дёргалось ---------- */
+const drawer = (box, before) => {
+  let moving = false; box.tabIndex = -1;
   const slide = async show => {
     if (calm) return;
     moving = true;
@@ -282,16 +283,39 @@ function morph(d, ms, done) { const t = performance.now(), f = now => { const k 
   };
   const open = async p => {
     if (moving || box.open) return;
-    moving = true; const card = $(`[data-card=${p.dataset.open}]`, box);
-    await Promise.race([load($('.shot img', card)), new Promise(r => setTimeout(r, 350))]);
-    $$('article', box).forEach(a => { a.classList.toggle('on', a === card); if (a === card) $('h3', a).id = 'box-title'; else $('h3', a).removeAttribute('id'); });
+    moving = true; await Promise.race([before(p), new Promise(r => setTimeout(r, 350))]);
     const bar = innerWidth - root.clientWidth; root.style.overflow = 'hidden'; if (bar) document.body.style.paddingRight = bar + 'px'; hold = true;
     box.showModal(); box.scrollTop = 0; box.focus({ preventScroll: true }); moving = false; await slide(true);
   };
   const shut = async () => { if (moving || !box.open) return; await slide(false); if (box.open) box.close(); };
   box.addEventListener('close', () => { root.style.overflow = document.body.style.paddingRight = ''; hold = false; wake(); });
-  posters.forEach(p => p.addEventListener('click', () => open(p)));
-  $('#shut').addEventListener('click', shut); box.addEventListener('click', e => { if (e.target === box) shut(); }); box.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+  $('.shut', box).addEventListener('click', shut); box.addEventListener('click', e => { if (e.target === box) shut(); }); box.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+  return open;
+};
+{
+  const box = $('#more-box'), shots = $$('.shot img', box), film = $('video', box), wall = $('#posters');
+  const load = im => im.ready ??= (im.loading = 'eager', im.decode().catch(() => { }).then(() => im.classList.add('in')));
+  seen(wall, (on, io) => { if (on) { io.disconnect(); shots.forEach(load); film.preload = 'auto'; } }, { rootMargin: '150% 0px' });
+  const open = drawer(box, p => {
+    const card = $(`[data-card=${p.dataset.open}]`, box), im = $('.shot img', card);
+    $$('article', box).forEach(a => { a.classList.toggle('on', a === card); if (a === card) $('h3', a).id = 'box-title'; else $('h3', a).removeAttribute('id'); });
+    if (!im && !calm) { film.currentTime = 0; film.play().catch(() => { film.controls = true; }); }
+    return im ? load(im) : 0;
+  });
+  if (calm) film.controls = true; else film.addEventListener('click', () => film.paused ? film.play() : film.pause());
+  box.addEventListener('close', () => film.pause());
+  $$('.poster', wall).forEach(p => p.addEventListener('click', () => open(p)));
+}
+{ // Дипломы листаются кнопками, стрелками и пальцем
+  const box = $('#proof-box'), pic = $('#proof-pic'), name = $('#proof-name'), rows = $$('[data-proof]'); let n = 0, x0 = null;
+  const src = i => `img/d/${rows[(i + rows.length) % rows.length].dataset.proof}.webp`;
+  const put = i => { n = (i + rows.length) % rows.length; pic.src = src(n); name.textContent = rows[n].getAttribute('aria-label').replace(/^[^:]+: /, '').replace(/^./, c => c.toUpperCase()); pic.alt = rows[n].getAttribute('aria-label'); return pic.decode().catch(() => { }); };
+  const turn = async d => { await put(n + d); if (!calm) pic.animate([{ transform: `translateX(${d * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' }); new Image().src = src(n + d); };
+  const open = drawer(box, p => { new Image().src = src(rows.indexOf(p) + 1); return put(rows.indexOf(p)); });
+  rows.forEach(b => b.addEventListener('click', () => open(b))); $$('.turn', box).forEach(b => b.addEventListener('click', () => turn(+b.dataset.step)));
+  box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) turn(d); });
+  pic.draggable = false; $('.frame', box).addEventListener('pointerdown', e => x0 = e.clientX);
+  $('.frame', box).addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) turn(d < 0 ? 1 : -1); }, { passive: true });
 }
 
 /* ---------- Победы: каждая строка набрана во всю ширину, как в старых афишах ---------- */
@@ -300,18 +324,15 @@ if (squad.ok && !calm) {
   const L = bloom(squad, $('#squad'), { spot: [.42, .4], after: .5 });
   squad.busy = true; steps.push(now => { if (flat || !squad.live) return false; const r = squad.box.getBoundingClientRect(); L(now, r.top < innerHeight * .4 && r.bottom > innerHeight * .15); squad.dirty = true; return true; });
 }
-const fits = $$('.fit'), names = $$('.poster b');
+const fits = $$('.fit');
 const fit = () => {
-  if (flat) return fits.concat(names).forEach(b => b.removeAttribute('style'));
-  const s = small.matches ? 1.5 : 1;
-  fits.forEach(b => { const row = b.parentElement.clientWidth; b.style.transform = ''; b.style.fontSize = '100px'; const w = b.getBoundingClientRect().width; const fs = row / w * 100; b.style.fontSize = fs.toFixed(2) + 'px'; b.dataset.s = s; b.style.marginBottom = s > 1 ? (fs * .84 * (s - 1)).toFixed(1) + 'px' : ''; b.style.transform = s > 1 ? `scaleY(${s})` : ''; });
-  names.forEach(b => { const p = b.parentElement, cs = getComputedStyle(p), row = p.clientWidth - parseFloat(cs.paddingLeft) * 2; b.style.fontSize = '100px'; b.style.fontSize = Math.min(row / b.offsetWidth * 100, row * .3).toFixed(2) + 'px'; });
+  fits.forEach(b => { const row = b.parentElement.clientWidth; b.style.transform = ''; b.style.fontSize = '100px'; const w = b.getBoundingClientRect().width; const fs = row / w * 100; b.style.fontSize = (flat ? Math.min(fs, 150) : fs).toFixed(2) + 'px'; });
 };
 if (!calm) {
   const pos = fits.map(() => 1);
   steps.push(() => {
     if (flat) return false; let go = false;
-    fits.forEach((b, i) => { const r = b.parentElement.getBoundingClientRect(); if (r.top > innerHeight * 1.3 || r.bottom < -200) return; const g = 1 - part(r.top, innerHeight * 1.02, innerHeight * .62), goal = g * g, v = pos[i] += (goal - pos[i]) * ease(11); if (Math.abs(goal - v) > .001) go = true; const s = b.dataset.s > 1 ? ` scaleY(${b.dataset.s})` : ''; b.style.transform = v > .001 ? `translateX(${((i % 2 ? 1 : -1) * v * 70).toFixed(2)}vw)${s}` : s; });
+    fits.forEach((b, i) => { const r = b.parentElement.getBoundingClientRect(); if (r.top > innerHeight * 1.3 || r.bottom < -200) return; const g = 1 - part(r.top, innerHeight * 1.02, innerHeight * .62), goal = g * g, v = pos[i] += (goal - pos[i]) * ease(11); if (Math.abs(goal - v) > .001) go = true; b.style.transform = v > .001 ? `translateX(${((i % 2 ? 1 : -1) * v * 70).toFixed(2)}vw)` : ''; });
     return go;
   });
 }
@@ -349,7 +370,7 @@ if (endDots.ok && !calm) { let s = 0; endDots.busy = true; const L = bloom(endDo
 /* ---------- Быстрое меню: появляется после первого экрана и уходит у контактов ---------- */
 {
   const dock = $('#dock'); let up = null; const end = $('#contact');
-  steps.push(() => { const v = scrollY > hero.offsetHeight - innerHeight * .6 && end.getBoundingClientRect().top > innerHeight * .75; if (v !== up) { up = v; dock.classList.toggle('up', v); dock.inert = !v; } return false; });
+  steps.push(() => { const v = scrollY > hero.offsetHeight - innerHeight * (flat ? .6 : 1.2) && end.getBoundingClientRect().top > innerHeight * .75; if (v !== up) { up = v; dock.classList.toggle('up', v); dock.inert = !v; } return false; });
 }
 /* Цвет полоски браузера на телефоне под цвет экрана */
 { const tc = $('meta[name=theme-color]'), S = ['.fruit', '.dovod', '.wall', '.skills', '.wins', '.path', '.end'].map(q => $(q)); let was = ''; steps.push(() => { let c = 'rgb(255, 255, 255)'; for (const el of S) if (el.getBoundingClientRect().top < 60) c = getComputedStyle(el).backgroundColor; if (c !== was) tc.content = was = c; return false; }); }
